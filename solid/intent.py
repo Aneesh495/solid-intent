@@ -30,9 +30,22 @@ SLOTS = {
     "wall": Slot("Wall and floor thickness?", 1, 20000),
     "diameter": Slot("Measured cable diameter?", 1, 50000, True),
     "clearance": Slot("Clearance on each side?", 0, 5000),
+    "key": Slot("Width of the registration tab?", 1, 40000),
+    "offset": Slot("Centerline shift to the right of center?", 0, 60000),
+    "lip": Slot("Retention lip projection?", 0, 10000),
 }
-FAMILIES = {"clip": ("width", "depth", "height", "wall", "diameter", "clearance")}
-ALIASES = {"cable clip": "clip", "clip": "clip"}
+OUTSIDE = ("width", "depth", "height", "wall")
+FAMILIES = {
+    "clip": (*OUTSIDE, "diameter", "clearance"),
+    "enclosure": (*OUTSIDE, "key", "clearance"),
+}
+OPTIONAL = {"clip": ("offset", "lip"), "enclosure": ("offset",)}
+ALIASES = {
+    "cable clip": "clip",
+    "clip": "clip",
+    "keyed enclosure": "enclosure",
+    "enclosure": "enclosure",
+}
 UNITS = {"mm": 1000, "cm": 10000, "in": 25400}
 NUMBER = r"(?:[0-9]{1,5}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})"
 
@@ -54,7 +67,7 @@ def fields(text, family):
         if not match:
             raise Fault("syntax", f"Expected a named dimension with units near {text[:40]!r}.")
         lock, name, value, unit = match.groups()
-        if name not in FAMILIES[family]:
+        if name not in FAMILIES[family] + OPTIONAL.get(family, ()):
             raise Fault("unknown", f"{name} is unavailable for {family}.", name)
         if name in values:
             raise Fault("duplicate", f"Give {name} once.", name)
@@ -84,7 +97,7 @@ def parse(request):
                 "input_units": units,
                 "locked": sorted(locks),
             }
-    raise Fault("family", "Choose a cable clip.")
+    raise Fault("family", "Choose a cable clip or keyed enclosure.")
 
 
 def resolve(program):

@@ -32,11 +32,88 @@ def clip(p):
         raise Fault(
             "seat", "The side walls must reach the cable centerline.", "height", "diameter", "wall"
         )
-    left = (w - gap) // 2
-    return [
+    left = (w - gap) // 2 + p.get("offset", 0)
+    if left + gap + t > w:
+        raise Fault(
+            "datum",
+            "The shifted channel cuts through the right wall.",
+            "offset",
+            "width",
+            "diameter",
+            "clearance",
+            "wall",
+        )
+    features = [
         Feature("base", (0, 0, 0), (w, d, h)),
         Feature("channel", (left, 0, t), (left + gap, d, h), True),
     ]
+    lip = p.get("lip", 0)
+    if lip:
+        if 2 * lip >= gap or h < 2 * t + p["diameter"]:
+            raise Fault(
+                "retention",
+                "Leave an opening and room below the lips for the cable.",
+                "lip",
+                "height",
+                "diameter",
+                "wall",
+                "clearance",
+            )
+        features.extend(
+            [
+                Feature("left_lip", (left, 0, h - t), (left + lip, d, h)),
+                Feature("right_lip", (left + gap - lip, 0, h - t), (left + gap, d, h)),
+            ]
+        )
+    return features
+
+
+def enclosure(p):
+    """The lid prints flat beside the tray. Its plug is mirrored in Y on assembly."""
+    w, d, h, t, key, c = (p[k] for k in ("width", "depth", "height", "wall", "key", "clearance"))
+    start = (w - key) // 2 + p.get("offset", 0)
+    if min(w, d) < 3 * t + 2 * c or h < 2 * t:
+        raise Fault(
+            "pocket",
+            "Leave space for the plug and two walls.",
+            "width",
+            "depth",
+            "height",
+            "wall",
+            "clearance",
+        )
+    if key < t or start < t + c or start + key > w - t - c:
+        raise Fault(
+            "key",
+            "Keep the key inside the pocket with room for clearance.",
+            "key",
+            "offset",
+            "clearance",
+            "width",
+            "wall",
+        )
+    if c >= t:
+        raise Fault(
+            "registration", "The tab needs to project beyond the plug.", "clearance", "wall"
+        )
+    tray = [
+        Feature("body", (0, 0, 0), (w, d, h)),
+        Feature("pocket", (t, t, t), (w - t, d - t, h), True),
+        Feature("notch", (start - c, d - t, h - t), (start + key + c, d - t // 2, h), True),
+    ]
+    # Tab leaves clearance at the end of the notch. Its remaining projection
+    # must reach into the cut wall to enforce the keyed orientation.
+    if c >= t // 2:
+        raise Fault(
+            "registration", "Clearance must be less than half the wall.", "clearance", "wall"
+        )
+    x = w + 5000
+    lid = [
+        Feature("cover", (x, 0, 0), (x + w, d, t)),
+        Feature("plug", (x + t + c, t + c, t), (x + w - t - c, d - t - c, 2 * t)),
+        Feature("tab", (x + start, t // 2 + c, t), (x + start + key, t + c, 2 * t)),
+    ]
+    return tray, lid
 
 
 def grid(features):
