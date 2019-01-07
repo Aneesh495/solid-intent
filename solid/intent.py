@@ -81,7 +81,7 @@ def fields(text, family):
     return values, units, locks
 
 
-def parse(request):
+def parse(request, profile="pla"):
     if not isinstance(request, str) or not 1 <= len(request) <= 1024 or not request.isascii():
         raise Fault("request", "Use 1 to 1024 ASCII characters.")
     text = re.sub(r"\s+", " ", request.strip().lower())
@@ -92,24 +92,82 @@ def parse(request):
             values, units, locks = fields(tail, family)
             return {
                 "version": 1,
+                "profile": profile,
                 "family": family,
                 "values_um": values,
                 "input_units": units,
                 "locked": sorted(locks),
             }
-    raise Fault("family", "Choose a cable clip or keyed enclosure.")
+    raise Fault("family", "Choose a supported family from the template library.")
 
 
-def resolve(program):
+def validate(program):
+    from .profile import profile
+
+    if (
+        not isinstance(program, dict)
+        or set(program) != {"version", "profile", "family", "values_um", "input_units", "locked"}
+        or type(program["version"]) is not int
+        or program["version"] != 1
+    ):
+        raise Fault("schema", "Expected a version 1 parameter document.")
+    profile(program["profile"])
     family = program["family"]
-    values = program["values_um"]
-    missing = [name for name in FAMILIES[family] if name not in values]
-    if missing:
-        raise Fault("measurement", " ".join(SLOTS[k].question for k in missing), *missing)
+    if not isinstance(family, str) or family not in FAMILIES:
+        raise Fault("family", "Unknown part family.")
+    values, units, locks = program["values_um"], program["input_units"], program["locked"]
+    if not isinstance(values, dict) or not isinstance(units, dict) or set(units) != set(values):
+        raise Fault("schema", "Each value needs a corresponding input unit.")
+    if (
+        not isinstance(locks, list)
+        or any(not isinstance(k, str) or k not in values for k in locks)
+        or locks != sorted(set(locks))
+    ):
+        raise Fault("schema", "Locks must be sorted, unique and refer to known values.")
     for name, value in values.items():
+        if (
+            name not in FAMILIES[family] + OPTIONAL.get(family, ())
+            or type(value) is not int
+            or not isinstance(units[name], str)
+            or units[name] not in UNITS
+        ):
+            raise Fault("schema", "Unknown dimension, unit or nonintegral value.", name)
         slot = SLOTS[name]
         if not slot.low <= value <= slot.high:
             raise Fault(
                 "interval", f"{name} must be {slot.low / 1000:g} to {slot.high / 1000:g} mm.", name
             )
+    return program
+
+
+def revise(program, request):
+    validate(program)
+    if not isinstance(request, str) or not request.isascii() or not 1 <= len(request) <= 1024:
+        raise Fault("request", "Give a dimension revision.")
+    text = re.sub(r"^(?:change|set|update|measure|revise) (?:the )?", "", request.strip().lower())
+    values, units, locks = fields(text, program["family"])
+    if not values:
+        raise Fault("request", "Give a dimension revision.")
+    for name in program["locked"]:
+        if name in values and values[name] != program["values_um"][name]:
+            raise Fault(
+                "locked", f"{name} is locked at {program['values_um'][name] / 1000:g} mm.", name
+            )
+    return validate(
+        {
+            **program,
+            "values_um": program["values_um"] | values,
+            "input_units": program["input_units"] | units,
+            "locked": sorted(set(program["locked"]) | locks),
+        }
+    )
+
+
+def resolve(program):
+    validate(program)
+    family = program["family"]
+    values = program["values_um"]
+    missing = [name for name in FAMILIES[family] if name not in values]
+    if missing:
+        raise Fault("measurement", " ".join(SLOTS[k].question for k in missing), *missing)
     return values
