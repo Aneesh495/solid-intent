@@ -53,6 +53,19 @@ def assess(family, values, machine):
     if t < machine.layer * 3:
         raise Fault("thin_floor", "Allow three layers for the floor.", "wall", "profile")
     warnings = []
+    if family == "bracket":
+        span = values["fastener"] + 2 * values["clearance"]
+        if span > machine.bridge:
+            raise Fault(
+                "bridge",
+                "The upright slot exceeds the assumed bridge span.",
+                "fastener",
+                "clearance",
+                "profile",
+            )
+        warnings.append("The upright slot bridges open space. Use for light loads only.")
+    if family == "adapter" and values["port"] < values["shaft"]:
+        warnings.append("The narrower upper port leaves a covered shoulder. Check the support map.")
     if t % machine.layer:
         warnings.append("Floor thickness falls between layer heights.")
     if values.get("lip"):
