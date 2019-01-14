@@ -18,7 +18,7 @@ SIZE = "width 28mm depth 24mm height 16mm wall 2mm"
 )
 def test_workshop(name, extra, volume):
     _, report = compile_part(parse(f"{name} {SIZE} {extra}"))
-    assert report["volume6_um3"] == volume * 6 * 10**9
+    assert report["parts"][0]["volume6_um3"] == volume * 6 * 10**9
 
 
 def test_bridge():
