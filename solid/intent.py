@@ -37,6 +37,7 @@ SLOTS = {
     "fastener": Slot("Fastener diameter for square through slots?", 1, 30000, True),
     "shaft": Slot("Square shaft across flats?", 1, 50000, True),
     "port": Slot("Second square port across flats?", 1, 50000, True),
+    "radius": Slot("Outside corner fillet radius?", 0, 30000),
 }
 OUTSIDE = ("width", "depth", "height", "wall")
 FAMILIES = {
@@ -48,7 +49,7 @@ FAMILIES = {
     "adapter": (*OUTSIDE, "shaft", "port", "clearance"),
     "knob": (*OUTSIDE, "shaft", "clearance"),
 }
-OPTIONAL = {"clip": ("offset", "lip"), "enclosure": ("offset",)}
+OPTIONAL = {"clip": ("offset", "lip"), "enclosure": ("offset",), "box": ("radius",)}
 ALIASES = {
     "cable clip": "clip",
     "clip": "clip",
