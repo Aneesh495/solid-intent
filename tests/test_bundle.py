@@ -8,6 +8,12 @@ def test_reproducible_bundle():
     program = parse(CLIP)
     files, _, _ = render(program)
     data = pack(files)
+    from zipfile import ZipFile
+    from io import BytesIO
+
+    for archive in (data, files["model.3mf"]):
+        with ZipFile(BytesIO(archive)) as z:
+            assert all(entry.date_time == (1980, 1, 1, 0, 0, 0) for entry in z.infolist())
     assert verify(data, program)["status"] == "verified"
     assert unpack(data) == files
     with pytest.raises(Fault, match="reference"):

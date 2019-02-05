@@ -2,7 +2,7 @@
 
 from io import BytesIO
 from xml.etree import ElementTree as xml
-from zipfile import ZipFile, ZIP_STORED
+from zipfile import ZipFile, ZIP_STORED, ZipInfo
 
 CORE = "http://schemas.microsoft.com/3dmanufacturing/core/2015/02"
 REL = "http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"
@@ -34,7 +34,9 @@ def three_mf(parts):
         xml.SubElement(build, "item", objectid=str(i))
     output = BytesIO()
     with ZipFile(output, "w", compression=ZIP_STORED) as archive:
-        archive.writestr("[Content_Types].xml", TYPES)
-        archive.writestr("_rels/.rels", RELATIONSHIPS)
-        archive.writestr(MODEL, xml.tostring(model, encoding="utf-8", xml_declaration=True))
+        archive.writestr(ZipInfo("[Content_Types].xml"), TYPES)
+        archive.writestr(ZipInfo("_rels/.rels"), RELATIONSHIPS)
+        archive.writestr(
+            ZipInfo(MODEL), xml.tostring(model, encoding="utf-8", xml_declaration=True)
+        )
     return output.getvalue()
