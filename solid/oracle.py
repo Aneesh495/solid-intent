@@ -23,11 +23,12 @@ def expected_sections(program):
         gap = p["diameter"] + 2 * c
         x = (w - gap) // 2 + p.get("offset", 0)
         lip = p.get("lip", 0)
+        top = h - t if lip else h
         return [
             [
                 (0, t, outer),
-                (t, h - lip, outer - box(x, 0, x + gap, d)),
-                (h - lip, h, outer - box(x + lip, 0, x + gap - lip, d)),
+                (t, top, outer - box(x, 0, x + gap, d)),
+                (top, h, outer - box(x + lip, 0, x + gap - lip, d)),
             ]
         ]
     if family == "organizer":
