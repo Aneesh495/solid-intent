@@ -1,0 +1,152 @@
+"""Build a preview from the checked-out revision, then audit the installed wheel."""
+
+import argparse
+from pathlib import Path
+from shutil import copyfile
+from subprocess import check_output, run
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile, ZipInfo
+
+from solid.bundle import digest, read, encode, decode, verify, publish
+from solid.campaign import capture, replay, source
+from solid.intent import Fault, parse
+from solid.session import evaluate
+from solid.templates import TEMPLATES
+from preview import inputs, verify_preview
+
+VERSION = "v0.1.0-preview.1"
+WHEEL = "solid_intent-0.1.0rc1-py3-none-any.whl"
+
+
+def models():
+    collection = {}
+    for name, request in inputs().items():
+        program = parse(request)
+        result, artifacts = evaluate(program)
+        if result["status"] != "verified":
+            raise Fault("release", f"Cannot build {name}.")
+        collection[name + ".zip"] = artifacts["design.zip"]
+    return collection
+
+
+def build(directory, revision):
+    if check_output(["git", "rev-parse", "HEAD"], text=True).strip() != revision:
+        raise Fault("release", "Source revision mismatch.")
+    if check_output(["git", "status", "--porcelain", "--untracked-files=no"]):
+        raise Fault("release", "Tracked source is dirty.")
+    directory.mkdir(parents=True, exist_ok=False)
+    run(["uv", "build", "--wheel", "--out-dir", str(directory)], check=True)
+    capture(directory / "campaign.json", revision)
+    replay(directory / "campaign.json", revision)
+    with ZipFile(directory / "models.zip", "x") as archive:
+        for name, data in models().items():
+            archive.writestr(ZipInfo(name), data)
+    copyfile("docs/bench.md", directory / "bench.md")
+    copyfile("solid/data/bench.json", directory / "bench.json")
+    copyfile("LICENSE", directory / "LICENSE")
+    publish(
+        directory / "source.json",
+        encode(
+            {
+                "revision": revision,
+                "source": source(),
+                "version": VERSION,
+                "lock_sha256": digest(read("uv.lock")),
+            }
+        ),
+    )
+    print("Built", directory)
+
+
+def manifest(directory):
+    files = [p for p in sorted(directory.iterdir()) if p.is_file() and p.name != "SHA256SUMS"]
+    return "".join(f"{digest(read(path, 12_000_000))}  {path.name}\n" for path in files).encode()
+
+
+def check(directory, revision):
+    if read(directory / "SHA256SUMS") != manifest(directory):
+        raise Fault("release", "Manifest mismatch.")
+    meta = decode(read(directory / "source.json"))
+    expected = {
+        "revision": revision,
+        "source": source(),
+        "version": VERSION,
+        "lock_sha256": digest(read("uv.lock")),
+    }
+    if meta != expected:
+        raise Fault("release", "Source mismatch.")
+    with ZipFile(directory / WHEEL) as archive:
+        for path, sha in source().items():
+            if digest(archive.read("solid/" + path)) != sha:
+                raise Fault("release", f"Incorrect wheel resource {path}.")
+    with ZipFile(directory / "models.zip") as archive:
+        expected = models()
+        if sorted(archive.namelist()) != sorted(expected):
+            raise Fault("release", "Model set differs.")
+        for name, data in expected.items():
+            if archive.read(name) != data:
+                raise Fault("release", f"Wrong model {name}.")
+            verify(data)
+    replay(directory / "campaign.json", revision)
+    verify_preview(decode(read(directory / "slicer.json")), revision)
+    print("Verified", revision, len(expected), "model bundles, 38 previews and campaign replay")
+
+
+def smoke(directory):
+    with TemporaryDirectory(prefix="solid-install-") as tmp:
+        app = Path(tmp) / "venv"
+        run(["uv", "venv", "--python", "3.13.11", str(app)], check=True, cwd=tmp)
+        run(
+            [
+                "uv",
+                "pip",
+                "install",
+                "--python",
+                str(app / "bin/python"),
+                str(directory / WHEEL),
+                "--no-cache",
+                "--system-certs",
+            ],
+            check=True,
+            cwd=tmp,
+        )
+        cli = str(app / "bin/solid")
+        output = Path(tmp) / "sample.zip"
+        status = decode(
+            check_output([cli, "compile", TEMPLATES["clip"], "-o", str(output)], cwd=tmp)
+        )
+        if status["status"] != "verified":
+            raise Fault("release", "Installed compiler failed.")
+        run([cli, "verify", str(output)], check=True, cwd=tmp, capture_output=True)
+        failed = run([cli, "compile", "clip"], cwd=tmp, capture_output=True)
+        if failed.returncode != 2 or decode(failed.stdout)["code"] != "measurement":
+            raise Fault("release", "Installed CLI did not ask for measurements.")
+        run(
+            [
+                str(app / "bin/python"),
+                "-c",
+                "from importlib.resources import files; assert files('solid').joinpath('web','index.html').is_file()",
+            ],
+            check=True,
+            cwd=tmp,
+        )
+        print("Isolated wheel passed")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("revision")
+    parser.add_argument(
+        "--action", choices=["build", "smoke", "manifest", "verify"], default="build"
+    )
+    args = parser.parse_args()
+    path = args.directory.resolve()
+    if args.action == "build":
+        build(path, args.revision)
+    elif args.action == "smoke":
+        smoke(path)
+    elif args.action == "manifest":
+        publish(path / "SHA256SUMS", manifest(path))
+    else:
+        check(path, args.revision)
