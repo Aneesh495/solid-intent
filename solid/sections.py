@@ -73,6 +73,37 @@ def supports(planes, cells, axis):
     return {"unsupported_um2": area, "regions": regions}
 
 
+def layer_analysis(planes, cells, profile):
+    """Sample each printed layer at its center and track material reachable from the bed."""
+    height = planes[2][-1]
+    pitch = profile.layer
+    layer_count = (height + pitch - 1) // pitch
+    previous = set()
+    first = set()
+    changes = []
+    unsupported = 0
+    disconnected = []
+    for i in range(layer_count):
+        station = min((i + 0.5) * pitch, height - 0.5)
+        current = set(map(tuple, cross_section(planes, cells, 2, station)))
+        if i == 0:
+            first = current
+        elif current != previous:
+            unsupported += sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in current - previous)
+            if not previous & current:
+                disconnected.append(i + 1)
+        if current != previous:
+            changes.append({"layer": i + 1, "sample_um": station, "rectangles": len(current)})
+        previous = current
+    return {
+        "sample_count": layer_count,
+        "changes": changes,
+        "unsupported_um2": unsupported,
+        "first_layer_um2": sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in first),
+        "disconnected_layers": disconnected,
+    }
+
+
 def analyze(planes, cells, report, profile):
     if 6 * volume(planes, cells) != report["volume6_um3"]:
         raise Fault("volume", "Boundary and occupied cells disagree.")
@@ -89,7 +120,16 @@ def analyze(planes, cells, report, profile):
             "fits_part": all(a <= b for a, b in zip(sizes + [length], profile.bed)),
             "layers": (length + profile.layer - 1) // profile.layer,
         }
+    layers = layer_analysis(planes, cells, profile)
+    if layers["disconnected_layers"] or not layers["first_layer_um2"]:
+        raise Fault(
+            "reachability",
+            "A printed layer has no contact with the preceding layer.",
+            "profile",
+            "height",
+        )
     return {
+        "layer_analysis": layers,
         "min_run_um": minimum,
         "orientations": orientations,
         "planes_um": planes,

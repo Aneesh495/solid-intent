@@ -9,9 +9,18 @@ from .intent import Fault
 
 
 def audit(vertices, faces):
+    if (
+        not faces
+        or not vertices
+        or any(
+            len(face) != 3 or any(type(i) is not int or not 0 <= i < len(vertices) for i in face)
+            for face in faces
+        )
+    ):
+        raise Fault("mesh", "Expected indexed triangles and a nonempty vertex set.")
     points = np.array(vertices, dtype=np.int64)
     triangles = np.array(faces, dtype=np.int64)
-    if not len(faces) or len(set(vertices)) != len(vertices):
+    if len(set(vertices)) != len(vertices):
         raise Fault("mesh", "Empty boundary or duplicate point.")
     edges = Counter()
     links = defaultdict(list)
@@ -26,9 +35,13 @@ def audit(vertices, faces):
         ring = dict(star)
         cursor = star[0][0]
         for _ in range(len(star)):
+            if cursor not in ring:
+                raise Fault("vertex", "Disconnected vertex link.")
             cursor = ring.pop(cursor)
         if ring:
             raise Fault("vertex", "Disconnected vertex link.")
+    if len(links) != len(vertices):
+        raise Fault("mesh", "Unused vertex.")
     seen = {0}
     queue = [0]
     while queue:
