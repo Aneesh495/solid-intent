@@ -6,6 +6,7 @@ from .mesh import audit
 from .sections import analyze
 from .fillet import rounded_bin
 from shapely import Polygon
+from .solver import intervals
 
 
 def compile_part(program):
@@ -21,7 +22,7 @@ def compile_part(program):
         "features": graph(groups),
         "build_direction": "+Z",
         "references": [name for name in sorted(values) if SLOTS[name].reference],
-        "intervals_um": {name: [SLOTS[name].low, SLOTS[name].high] for name in sorted(values)},
+        "intervals_um": intervals(family, values, machine),
     }
     size = [values["width"], values["depth"], values["height"]]
     if family == "enclosure":

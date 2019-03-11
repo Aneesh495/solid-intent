@@ -148,8 +148,9 @@ function parameters(result) {
       const slider = node('input')
       slider.type = 'range'
       slider.setAttribute('aria-label', name + ' slider')
-      slider.min = field.min
-      slider.max = Math.min(Number(field.max), Math.max(1, mm(value) * 2))
+      const [low,high] = result.report?.intervals_um[name] || slot.range_um
+      slider.min = mm(low)
+      slider.max = Math.min(mm(high), Math.max(1, mm(value) * 2))
       slider.step = 0.001
       slider.value = field.value
       slider.disabled = locked
