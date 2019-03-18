@@ -39,6 +39,7 @@ def test_editor(site, tmp_path):
             executable_path=os.environ["SOLID_BROWSER"], args=["--enable-unsafe-swiftshader"]
         )
         page = browser.new_page(viewport={"width": 1440, "height": 900})
+        page.set_default_timeout(6500)
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(site)
         page.wait_for_selector("text=Mesh verified")
@@ -54,6 +55,13 @@ def test_editor(site, tmp_path):
         page.wait_for_selector("text=7 mm")
         page.reload()
         page.wait_for_selector("text=7 mm")
+        page.locator("#text").fill("change width to 18mm")
+        page.locator("#prompt .primary").click()
+        page.wait_for_selector("text=Rejected")
+        assert page.locator('[data-name="width"]').evaluate("e=>e.classList.contains('bad')")
+        page.locator("#text").fill("change clearance to .5mm")
+        page.locator("#prompt .primary").click()
+        page.wait_for_selector("text=Mesh verified")
         if os.getenv("SOLID_CAPTURE"):
             page.screenshot(path=os.environ["SOLID_CAPTURE"])
         page.locator('[data-view="front"]').click()
@@ -72,6 +80,38 @@ def test_editor(site, tmp_path):
         page.wait_for_selector("text=2 shells")
         page.locator("#profile").select_option("petg")
         page.wait_for_selector("text=Needs input")
+        page.wait_for_selector("text=key recess")
         assert page.locator("#save").is_disabled()
+        page.locator("#profile").select_option("pla")
+        page.wait_for_selector("text=Mesh verified")
+        page.locator("#text").fill("clip width 24mm depth 12mm height 8mm wall 2mm clearance .3mm")
+        page.locator("#prompt .primary").click()
+        page.wait_for_selector("text=Measured cable diameter")
+        page.wait_for_selector("text=Needs input")
+        page.locator("#field-diameter").fill("6")
+        page.locator("#field-diameter").press("Tab")
+        page.wait_for_selector("text=Mesh verified")
+        page.locator("#drawing summary").click()
+        image = page.evaluate("""() => {
+            const c=document.createElement('canvas')
+            c.width=300
+            c.height=100
+            return c.toDataURL().split(',')[1]
+        }""")
+        from base64 import b64decode
+
+        page.locator("#photo").set_input_files(
+            {"name": "scale.png", "mimeType": "image/png", "buffer": b64decode(image)}
+        )
+        page.locator("#image").wait_for()
+        page.locator("#scale").fill("12")
+        for x in (12, 132, 20, 90):
+            page.locator("#image").click(position={"x": x, "y": 12})
+        page.locator("#target").select_option("diameter")
+        page.locator("#use").click()
+        page.wait_for_selector("text=7.6 mm")
+        assert page.locator("#field-diameter").input_value() == "7"
+        page.set_viewport_size({"width": 390, "height": 844})
+        assert page.evaluate("document.documentElement.scrollWidth") <= 390
         assert not errors
         browser.close()
