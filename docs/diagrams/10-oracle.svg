@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+<!-- Title: oracle Pages: 1 -->
+<svg width="583pt" height="59pt"
+ viewBox="0.00 0.00 583.00 59.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
+<title>oracle</title>
+<!-- n0 -->
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e6f4ef" stroke="#397971" d="M109.17,-36C109.17,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 109.17,0 109.17,0 115.17,0 121.17,-6 121.17,-12 121.17,-12 121.17,-24 121.17,-24 121.17,-30 115.17,-36 109.17,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="60.58" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Imported triangles</text>
+</g>
+<!-- n1 -->
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e6f4ef" stroke="#397971" d="M254.84,-36C254.84,-36 165.17,-36 165.17,-36 159.17,-36 153.17,-30 153.17,-24 153.17,-24 153.17,-12 153.17,-12 153.17,-6 159.17,0 165.17,0 165.17,0 254.84,0 254.84,0 260.84,0 266.84,-6 266.84,-12 266.84,-12 266.84,-24 266.84,-24 266.84,-30 260.84,-36 254.84,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="210" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Z event intervals</text>
+</g>
+<!-- n0&#45;&gt;n1 -->
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#557d77" d="M121.55,-18C129.16,-18 136.97,-18 144.65,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="144.39,-20.45 151.39,-18 144.39,-15.55 144.39,-20.45"/>
+</g>
+<!-- n2 -->
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e6f4ef" stroke="#397971" d="M387.76,-36C387.76,-36 310.84,-36 310.84,-36 304.84,-36 298.84,-30 298.84,-24 298.84,-24 298.84,-12 298.84,-12 298.84,-6 304.84,0 310.84,0 310.84,0 387.76,0 387.76,0 393.76,0 399.76,-6 399.76,-12 399.76,-12 399.76,-24 399.76,-24 399.76,-30 393.76,-36 387.76,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="349.3" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Contour parity</text>
+</g>
+<!-- n1&#45;&gt;n2 -->
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#557d77" d="M267.24,-18C274.86,-18 282.68,-18 290.33,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="290.02,-20.45 297.02,-18 290.02,-15.55 290.02,-20.45"/>
+</g>
+<!-- n3 -->
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#175b55" stroke="#397971" d="M547.68,-36C547.68,-36 443.76,-36 443.76,-36 437.76,-36 431.76,-30 431.76,-24 431.76,-24 431.76,-12 431.76,-12 431.76,-6 437.76,0 443.76,0 443.76,0 547.68,0 547.68,0 553.68,0 559.68,-6 559.68,-12 559.68,-12 559.68,-24 559.68,-24 559.68,-30 553.68,-36 547.68,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="495.72" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="white">Expected polygons</text>
+</g>
+<!-- n2&#45;&gt;n3 -->
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#557d77" d="M400,-18C407.43,-18 415.21,-18 422.99,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="422.89,-20.45 429.89,-18 422.89,-15.55 422.89,-20.45"/>
+</g>
+</g>
+</svg>

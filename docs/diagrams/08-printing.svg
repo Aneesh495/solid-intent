@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+<!-- Title: printing Pages: 1 -->
+<svg width="529pt" height="59pt"
+ viewBox="0.00 0.00 529.00 59.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
+<title>printing</title>
+<!-- n0 -->
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e6f4ef" stroke="#397971" d="M68.67,-36C68.67,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 68.67,0 68.67,0 74.67,0 80.67,-6 80.67,-12 80.67,-12 80.67,-24 80.67,-24 80.67,-30 74.67,-36 68.67,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="40.33" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Bed frame</text>
+</g>
+<!-- n1 -->
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e6f4ef" stroke="#397971" d="M198.59,-36C198.59,-36 124.67,-36 124.67,-36 118.67,-36 112.67,-30 112.67,-24 112.67,-24 112.67,-12 112.67,-12 112.67,-6 118.67,0 124.67,0 124.67,0 198.59,0 198.59,0 204.59,0 210.59,-6 210.59,-12 210.59,-12 210.59,-24 210.59,-24 210.59,-30 204.59,-36 198.59,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="161.63" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Layer centers</text>
+</g>
+<!-- n0&#45;&gt;n1 -->
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#557d77" d="M81.06,-18C88.43,-18 96.25,-18 104.01,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="103.86,-20.45 110.86,-18 103.86,-15.55 103.86,-20.45"/>
+</g>
+<!-- n2 -->
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e6f4ef" stroke="#397971" d="M345.01,-36C345.01,-36 254.59,-36 254.59,-36 248.59,-36 242.59,-30 242.59,-24 242.59,-24 242.59,-12 242.59,-12 242.59,-6 248.59,0 254.59,0 254.59,0 345.01,0 345.01,0 351.01,0 357.01,-6 357.01,-12 357.01,-12 357.01,-24 357.01,-24 357.01,-30 351.01,-36 345.01,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="299.8" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Previous contact</text>
+</g>
+<!-- n1&#45;&gt;n2 -->
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#557d77" d="M211.02,-18C218.43,-18 226.18,-18 233.88,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="233.68,-20.45 240.68,-18 233.68,-15.55 233.68,-20.45"/>
+</g>
+<!-- n3 -->
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#175b55" stroke="#397971" d="M494.43,-36C494.43,-36 401.01,-36 401.01,-36 395.01,-36 389.01,-30 389.01,-24 389.01,-24 389.01,-12 389.01,-12 389.01,-6 395.01,0 401.01,0 401.01,0 494.43,0 494.43,0 500.43,0 506.43,-6 506.43,-12 506.43,-12 506.43,-24 506.43,-24 506.43,-30 500.43,-36 494.43,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="447.72" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="white">Blocked columns</text>
+</g>
+<!-- n2&#45;&gt;n3 -->
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#557d77" d="M357.22,-18C364.76,-18 372.54,-18 380.23,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="380.01,-20.45 387.01,-18 380.01,-15.55 380.01,-20.45"/>
+</g>
+</g>
+</svg>
