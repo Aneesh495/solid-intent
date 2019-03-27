@@ -69,6 +69,7 @@ function displayReport(result) {
     range.style.width = ((hi - lo) / extent) * 50 + '%'
     marker.style.left = '50%'
     gauge.append(range, marker)
+    if (fit.channels) el('fit').append(node('p',fit.channels+' channels · '+mm(fit.pitch_um)+' mm pitch'))
     el('fit').append(
       node('h2', label ? 'Opening' : 'Lid clearance'),
       node('strong', (label || mm(fit.per_side_um)) + ' mm'),

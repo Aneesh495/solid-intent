@@ -1,6 +1,7 @@
 """Editable example measurements. They are never used to fill an incomplete request."""
 
 TEMPLATES = {
+    "rack": "Cable organizer lock width 42mm depth 15mm height 10mm wall 2mm diameter 6mm clearance .3mm pitch 10mm",
     "clip": "Make a cable clip with lock width 24mm depth 12mm height 8mm wall 2mm diameter 6mm clearance .3mm",
     "enclosure": "Keyed enclosure width 40mm depth 30mm height 20mm wall 2mm key 6mm clearance .3mm offset 3mm",
     "box": "Box width 44mm depth 30mm height 16mm wall 2mm radius 5mm",

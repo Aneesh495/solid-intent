@@ -31,6 +31,15 @@ def expected_sections(program):
                 (top, h, outer - box(x + lip, 0, x + gap - lip, d)),
             ]
         ]
+    if family == "rack":
+        gap = p["diameter"] + 2 * c
+        pitch = p["pitch"]
+        starts = [x for x in range(t, w - t - gap + 1, pitch)]
+        padding = (w - starts[-1] - gap - t) // 2
+        shape = outer
+        for x in starts:
+            shape -= box(x + padding, 0, x + padding + gap, d)
+        return [[(0, t, outer), (t, h, shape)]]
     if family == "organizer":
         x = p["divider"]
         pocket -= box(x, t, x + t, d - t)
