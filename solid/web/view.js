@@ -151,9 +151,42 @@ function section() {
   ctx.fillText(h / 1000 + ' mm', 0, 0)
 }
 
+function support() {
+  const ratio = fit(sketch)
+  const ctx = sketch.getContext('2d')
+  const [w, d] = model.report.size_um
+  const scale = Math.min((sketch.width - 60 * ratio) / w, (sketch.height - 100 * ratio) / d)
+  const left = (sketch.width - w * scale) / 2
+  const bottom = (sketch.height + d * scale) / 2
+  ctx.fillStyle = '#afc9c4'
+  for (const part of model.report.parts) {
+    const [[x0, y0], [x1, y1]] = part.bounds_um
+    ctx.fillRect(left + x0 * scale, bottom - y1 * scale, (x1 - x0) * scale, (y1 - y0) * scale)
+    for (const region of part.orientations.Z.regions) {
+      const [a, b, c, d] = region.rect_um
+      ctx.fillStyle = region.blocked_from_bed ? '#b84323' : '#e7a140'
+      ctx.fillRect(left + a * scale, bottom - d * scale, (c - a) * scale, (d - b) * scale)
+    }
+  }
+  ctx.font = 13 * ratio + 'px system-ui'
+  ctx.fillStyle = '#304c49'
+  ctx.textAlign = 'center'
+  ctx.fillText(
+    'Top view · Unsupported undersides',
+    sketch.width / 2,
+    bottom - d * scale - 20 * ratio,
+  )
+  ctx.fillText(
+    'Amber · open to bed     Red · blocked from bed',
+    sketch.width / 2,
+    bottom + 26 * ratio,
+  )
+}
+
 function draw() {
   if (!model) return
   if (view === 'solid') solid()
+  else if (view === 'support') support()
   else section()
 }
 
@@ -161,7 +194,7 @@ function select(name) {
   view = name
   canvas.hidden = view !== 'solid'
   sketch.hidden = view === 'solid'
-  document.querySelector('.station').hidden = view === 'solid'
+  document.querySelector('.station').hidden = view === 'solid' || view === 'support'
   for (const button of byId('views').children)
     button.classList.toggle('selected', button.dataset.view === view)
   draw()
