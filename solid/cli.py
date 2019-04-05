@@ -23,7 +23,7 @@ def build(args):
     elif args.command == "export":
         program = load(args.program)
     else:
-        program = parse(args.request, args.profile or "pla")
+        program = parse(args.request, args.profile)
     result, files = evaluate(program)
     if args.program_out:
         publish(args.program_out, document(program))
