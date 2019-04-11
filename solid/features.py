@@ -41,6 +41,33 @@ def graph(groups):
     return nodes
 
 
+def focus_frames(groups, values):
+    """Local editing frames remain attached to feature datums across revisions."""
+    frames = []
+    for i, group in enumerate(groups):
+        origin = group[0].start
+        for item in group:
+            center = [a + b for a, b in zip(item.start, item.stop)]
+            frames.append(
+                {
+                    "feature": f"{i}.{item.name}",
+                    "part_origin_um": list(origin),
+                    "center2_um": center,
+                    "local_center2_um": [x - 2 * y for x, y in zip(center, origin)],
+                    "axes": ["+X", "+Y", "+Z"],
+                }
+            )
+    if "diameter" in values:
+        for frame in frames:
+            if frame["feature"].startswith("0.channel"):
+                frame["seat_center2_um"] = [
+                    frame["center2_um"][0],
+                    values["depth"],
+                    2 * values["wall"] + values["diameter"],
+                ]
+    return frames
+
+
 def mate(groups, p, fit):
     """Check the inserted plug and tab independently of the print layout."""
     tray, lid = groups
