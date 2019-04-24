@@ -32,6 +32,19 @@ def test_failed_readings():
     assert report["reports"][0]["dimensions"]["clearance"] is None
 
 
+def test_operator_command(tmp_path, monkeypatch):
+    from solid.cli import main
+    from solid.bundle import decode
+
+    csv = tmp_path / "readings.csv"
+    out = tmp_path / "summary.json"
+    csv.write_bytes(fixture())
+    monkeypatch.setattr("sys.argv", ["solid", "bench", str(csv), "-o", str(out)])
+    assert main() == 0
+    assert decode(out.read_bytes()) == summarize(fixture())
+    assert main() == 2
+
+
 @pytest.mark.parametrize(
     "old,new",
     [
