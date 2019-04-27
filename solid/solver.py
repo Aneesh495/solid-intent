@@ -5,6 +5,7 @@ recompiled because the slices through the feasible set are not independent.
 """
 
 from .intent import SLOTS
+from math import cos, pi, ceil
 
 
 def intervals(family, p, machine):
@@ -103,6 +104,9 @@ def intervals(family, p, machine):
             bound("wall", hi=min(x - 1, (w - x - 1) // 2))
         if p.get("radius"):
             r = p["radius"]
+            # The chord shortens the radial wall and both contours are snapped.
+            safe_wall = ceil((machine.minimum + 2) / cos(pi / 48))
+            bound("wall", min(t, safe_wall))
             bound("width", 2 * r + 1)
             bound("depth", 2 * r + 1)
             bound("radius", t + machine.nozzle, (min(w, d) - 1) // 2)

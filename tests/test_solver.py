@@ -20,7 +20,5 @@ def test_single_edit_bounds(family):
     limits = compile_part(p)[1]["intervals_um"]
     for name, (lo, hi) in limits.items():
         assert lo <= p["values_um"][name] <= hi
-        if family == "box":
-            continue
         for value in (lo, hi):
             compile_part(p | {"values_um": p["values_um"] | {name: value}})
