@@ -32,3 +32,17 @@ def test_bad_path(tmp_path, monkeypatch):
     )
     assert main() == 2
     assert not program.exists()
+
+
+def test_compare_rejects_replaced_reference(tmp_path, monkeypatch, capsys):
+    from solid.intent import parse
+    from solid.bundle import render, pack
+
+    paths = []
+    for width in ("24", "25"):
+        path = tmp_path / (width + ".zip")
+        path.write_bytes(pack(render(parse(TEMPLATES["clip"].replace("24", width)))[0]))
+        paths.append(str(path))
+    monkeypatch.setattr("sys.argv", ["solid", "compare", *paths, "--station", "6"])
+    assert main() == 2
+    assert decode(capsys.readouterr().out)["code"] == "locked"
