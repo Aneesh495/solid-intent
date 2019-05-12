@@ -27,7 +27,7 @@ def test_sections(request_text):
     parts = load_stl(stl(compile_part(p)[0]))
     assert check_geometry(p, parts) >= 2
     parts[0].apply_translation([0.1, 0, 0])
-    with pytest.raises(Fault, match="section|Fillet"):
+    with pytest.raises(Fault, match="section|Fillet|lid clearance"):
         check_geometry(p, parts)
 
 
