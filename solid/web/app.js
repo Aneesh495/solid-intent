@@ -221,6 +221,8 @@ async function submit(text, program, label, position = null) {
   const id = ++sequence
   status.textContent = 'Checking…'
   save.disabled = true
+  controls.inert = true
+  profile.disabled = true
   try {
     const data = { text, profile: program?.profile || profile.value, program }
     const response = await fetch('/compile', {
@@ -255,6 +257,11 @@ async function submit(text, program, label, position = null) {
       error.textContent = 'Editor unavailable. Restart solid serve and retry.'
       status.textContent = 'Disconnected'
     }
+  } finally {
+    if (id === sequence) {
+      controls.inert = false
+      profile.disabled = false
+    }
   }
 }
 
@@ -282,8 +289,10 @@ el('new').onclick = () => {
 }
 el('undo').onclick = () => restore(cursor - 1)
 el('redo').onclick = () => restore(cursor + 1)
-profile.onchange = () =>
-  submit('', { ...current.program, profile: profile.value }, 'Profile ' + profile.value)
+profile.onchange = () => {
+  if (current)
+    submit('', { ...current.program, profile: profile.value }, 'Profile ' + profile.value)
+}
 target.addEventListener('measure', (e) => change(target.value, e.detail))
 el('open').onchange = async (e) => {
   const file = e.target.files[0]
