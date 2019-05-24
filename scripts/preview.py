@@ -129,6 +129,7 @@ def verify_preview(result, revision):
     expected = {(key, fmt) for key in inputs() for fmt in ("stl", "3mf")}
     if (
         result["schema"] != 1
+        or not result["version"].startswith("PrusaSlicer-2.9.8 ")
         or result["source"] != source()
         or result["revision"] != revision
         or result["physical"] != "open"
@@ -155,6 +156,17 @@ def verify_preview(result, revision):
             or len(layers) != program["values_um"]["height"] // 200
         ):
             raise Fault("slicer", "Preview differs from the regenerated design.")
+        info = row["slicer_output"]
+        if (
+            info.count("manifold = yes") != len(expected_size)
+            or sum(map(int, re.findall(r"number_of_parts =\s*(\d+)", info))) != len(report["parts"])
+            or not re.fullmatch("[a-f0-9]{64}", row["gcode_sha256"])
+        ):
+            raise Fault("slicer", "Slicer output does not confirm the claimed shells.")
+        for axis, dimensions in zip("xyz", zip(*expected_size)):
+            actual = list(map(float, re.findall(rf"size_{axis} = ([.0-9]+)", info)))
+            if actual != [n / 1000 for n in dimensions]:
+                raise Fault("slicer", "Slicer dimensions differ from the report.")
         for i, layer in enumerate(layers, 1):
             if layer["z_mm"] != i / 5 or not layer["external_perimeters"]:
                 raise Fault("slicer", "Unexpected preview layer.")
