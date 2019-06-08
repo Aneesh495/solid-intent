@@ -27,6 +27,7 @@ jobs:
           SOLID_BROWSER: /usr/bin/google-chrome
           SOLID_CAPTURE: editor.png
       - run: make release OUT=dist
+      - run: .venv/bin/python scripts/performance.py --runs 3 --out dist/timings.json
       - run: .venv/bin/python scripts/release.py dist "$GITHUB_SHA" --action smoke
       - run: cp editor.png dist/editor.png
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
