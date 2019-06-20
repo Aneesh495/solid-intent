@@ -103,7 +103,7 @@ def measure(exe, root, name, request, fmt):
         "format": fmt,
         "model_sha256": digest(mesh),
         "program": p,
-        "bounds_mm": sizes,
+        "bounds_mm": [list(size) for size in sizes],
         "manifold": True,
         "slicer_output": info.replace(str(root), "<temp>"),
         "gcode_sha256": digest(raw),
@@ -155,7 +155,7 @@ def verify_preview(result, revision):
             or row["bounds_mm"] != [[n / 1000 for n in size] for size in expected_size]
             or len(layers) != program["values_um"]["height"] // 200
         ):
-            raise Fault("slicer", "Preview differs from the regenerated design.")
+            raise Fault("slicer", f"Preview differs for {row['id']} ({fmt}).")
         info = row["slicer_output"]
         if (
             info.count("manifold = yes") != len(expected_size)
@@ -215,6 +215,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", required=True)
     args = parser.parse_args()
     result = run(args.slicer, args.revision)
-    verify_preview(result, args.revision)
-    publish(args.out, encode(result))
+    data = encode(result)
+    verify_preview(decode(data), args.revision)
+    publish(args.out, data)
     print(len(result["rows"]), "previews", len(encode(result)), "bytes")
