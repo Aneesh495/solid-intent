@@ -78,6 +78,11 @@ def test_editor(site, tmp_path):
         path = tmp_path / "output.zip"
         result.value.save_as(path)
         assert verify(path.read_bytes())["program"]["values_um"]["width"] == 24000
+        page.locator("#text").fill("Change diameter to 6.2mm and clearance to .45mm per side")
+        page.locator("#prompt .primary").click()
+        page.wait_for_selector("text=7.1 mm")
+        assert page.locator("#field-width").input_value() == "24"
+        assert page.locator("#field-width").is_disabled()
         page.locator("#text").fill("clip")
         page.locator("#prompt .primary").click()
         page.wait_for_selector("text=Needs input")
