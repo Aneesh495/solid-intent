@@ -24,7 +24,7 @@ Use PrusaSlicer 2.9.8. For the preview campaign, mount the verified macOS image 
 .venv/bin/python scripts/preview.py /path/to/PrusaSlicer --revision "$(git rev-parse HEAD)" --out preview.json
 ```
 
-The script sets a 0.4 mm nozzle, 0.2 mm layer and first layer, 0.45 mm perimeter widths and two threads. It reads all layers and keeps external perimeter coordinates and the raw G-code hash. It deletes temporary toolpaths. The clip gauge uses the inside perimeter centerline distance minus a bead width at Z = 4 mm. The outer span adds one bead width. This estimates toolpath dimensions only.
+The script sets a 0.4 mm nozzle, 0.2 mm layer and first layer, 0.45 mm perimeter widths and two threads. It reads all layers and keeps external perimeter coordinates and the raw G-code hash. It deletes temporary toolpaths. The clip gauge uses the inside perimeter centerline distance minus a bead width at Z = 4 mm. The outer span adds one bead width. The knob gauge measures the square socket on both axes at the same layer. The enclosure gauge measures the plug and pocket widths at Z = 3 mm. The clearance is half the difference. These are digital toolpath estimates only.
 
 ## Physical campaign
 
@@ -34,7 +34,7 @@ The script sets a 0.4 mm nozzle, 0.2 mm layer and first layer, 0.45 mm perimeter
 4. Zero the caliper against a known standard and log its resolution. Measure each base and mating width at three stations, twice per station. Record the actual mate diameter or across-flats dimension independently. For the enclosure measure both the inside pocket and outside plug, then inspect tab engagement and seating. For the clip check entry and seating without forcing it. For the knob test a loose square gauge.
 5. For each reading calculate per-side clearance as (opening minus mate) / 2. For an enclosure use (pocket minus plug) / 2. Report signed error against the program, mean and sample variance with denominator n minus one. Keep repeat readings separate from independent print replicates. Record fit as free, snug, interference, failed or untested. Document the reason for missing values.
 
-Record raw observations as CSV with columns
+Use the blank `readings.csv` supplied in the release or generate a new worksheet using `solid bench-sheet -o readings.csv`. It contains 72 empty rows for the twelve variants. Record raw observations as CSV with columns
 
 ```text
 id,replicate,station,repeat,base_mm,opening_mm,mate_mm,wall_mm,fit,delamination,wall_failure,notes
@@ -46,6 +46,6 @@ Use the variant ID from the plan, a unique print ID for replicate, stations 1 to
 solid bench readings.csv -o measurements.json
 ```
 
-Each report keeps the raw CSV digest, per-print variance and coverage. The importer labels results as operator supplied. Keep the original readings with the machine profile and photos. A complete CSV alone cannot establish physical provenance.
+Each report keeps the raw CSV and plan digests, nominal widths, signed errors, missed stations and per-print variance. The importer computes between-print variance from complete replicate means. One finished print yields a null between-print variance. Blank rows are ignored. The importer labels results as operator supplied. Keep the original readings with the machine profile and photos. A complete CSV alone cannot establish physical provenance.
 
 The profile error is a design assumption. A measured interval needs actual prints. No strength rating, fatigue test or safety-critical service is covered.
