@@ -92,9 +92,9 @@ def enclosure(p):
             "width",
             "wall",
         )
-    if c >= t:
+    if t // 2 < p["_minimum"]:
         raise Fault(
-            "registration", "The tab needs to project beyond the plug.", "clearance", "wall"
+            "thin_key", "The key recess leaves less than two beads of wall.", "wall", "profile"
         )
     tray = [
         Feature("body", (0, 0, 0), (w, d, h)),

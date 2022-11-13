@@ -33,11 +33,20 @@ SLOTS = {
     "key": Slot("Width of the registration tab?", 1, 40000),
     "offset": Slot("Centerline shift to the right of center?", 0, 60000),
     "lip": Slot("Retention lip projection?", 0, 10000),
+    "divider": Slot("Divider position measured from the left edge?", 1, 180000),
+    "fastener": Slot("Fastener diameter for square through slots?", 1, 30000, True),
+    "shaft": Slot("Square shaft across flats?", 1, 50000, True),
+    "port": Slot("Second square port across flats?", 1, 50000, True),
 }
 OUTSIDE = ("width", "depth", "height", "wall")
 FAMILIES = {
     "clip": (*OUTSIDE, "diameter", "clearance"),
     "enclosure": (*OUTSIDE, "key", "clearance"),
+    "box": OUTSIDE,
+    "organizer": (*OUTSIDE, "divider"),
+    "bracket": (*OUTSIDE, "fastener", "clearance"),
+    "adapter": (*OUTSIDE, "shaft", "port", "clearance"),
+    "knob": (*OUTSIDE, "shaft", "clearance"),
 }
 OPTIONAL = {"clip": ("offset", "lip"), "enclosure": ("offset",)}
 ALIASES = {
@@ -45,6 +54,12 @@ ALIASES = {
     "clip": "clip",
     "keyed enclosure": "enclosure",
     "enclosure": "enclosure",
+    "box": "box",
+    "organizer": "organizer",
+    "mounting bracket": "bracket",
+    "bracket": "bracket",
+    "adapter": "adapter",
+    "knob": "knob",
 }
 UNITS = {"mm": 1000, "cm": 10000, "in": 25400}
 NUMBER = r"(?:[0-9]{1,5}(?:\.[0-9]{1,6})?|\.[0-9]{1,6})"
