@@ -15,7 +15,7 @@ def test_clip():
     loaded = trimesh.load_mesh(io.BytesIO(stl(parts)), file_type="stl")
     assert loaded.is_volume
     assert loaded.volume == pytest.approx((24 * 8 - 6.6 * 6) * 12)
-    assert report["gap_um"] == 6600
+    assert report["fit"]["mating_surfaces"][0]["opening_um"] == 6600
 
 
 @pytest.mark.parametrize(
