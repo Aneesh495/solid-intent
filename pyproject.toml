@@ -3,7 +3,13 @@ name = "solid-intent"
 version = "0.1.0rc1"
 description = "A dimensional compiler for printable household parts"
 requires-python = ">=3.13,<3.14"
-dependencies = ["trimesh==4.12.2", "numpy==2.4.6", "shapely==2.1.2", "lib3mf==2.5.0"]
+dependencies = [
+    "trimesh==4.12.2",
+    "numpy==2.4.6",
+    "shapely==2.1.2",
+    "lib3mf==2.5.0",
+    "scipy==1.17.1",
+]
 
 [project.scripts]
 solid = "solid.cli:main"
