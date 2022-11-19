@@ -4,6 +4,7 @@ from .intent import resolve, Fault, SLOTS
 from .profile import profile, assess, PROFILES
 from .mesh import audit
 from .sections import analyze
+from .fillet import rounded_bin
 
 
 def compile_part(program):
@@ -34,6 +35,22 @@ def compile_part(program):
         mesh = boundary(planes, cells)
         part = audit(*mesh)
         part.update(analyze(planes, cells, part, machine))
+        if values.get("radius"):
+            mesh, outline = rounded_bin(values, machine)
+            part.update(audit(*mesh))
+            part["outline"] = outline
+            info["features"].append(
+                {
+                    "id": "0.fillet",
+                    "after": ["0.pocket"],
+                    "frame": "bed",
+                    "operation": "round",
+                    "radius_um": values["radius"],
+                }
+            )
+            part["min_run_um"] = outline["minimum_um"]
+            for axis in ("X", "Y"):
+                part["orientations"][axis] = {"status": "unassessed for curved walls"}
         if part["orientations"]["Z"]["unsupported_um2"]:
             warnings.append("Unsupported undersides in the selected build direction.")
         parts.append(mesh)
@@ -42,7 +59,9 @@ def compile_part(program):
         {
             "parts": reports,
             "size_um": size,
-            "min_wall_um": values["wall"] // 2 if family == "enclosure" else values["wall"],
+            "min_wall_um": values["wall"] // 2
+            if family == "enclosure"
+            else min(values["wall"], reports[0]["min_run_um"]),
             "separation_um": 5000 if len(parts) > 1 else None,
         }
     )
