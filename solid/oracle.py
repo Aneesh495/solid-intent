@@ -1,0 +1,139 @@
+"""Independent geometric requirements, evaluated on imported triangle sections.
+
+This module does not import the feature builder, grid, mesh writer or solver.
+All stations and dimensions here are in millimetres.
+"""
+
+from itertools import pairwise
+
+import numpy as np
+from shapely import box, polygonize, get_parts, LineString, GeometryCollection
+
+from .intent import Fault
+
+
+def expected_sections(program):
+    p = program["values_um"]
+    w, d, h, t = (p[k] for k in ("width", "depth", "height", "wall"))
+    family = program["family"]
+    c = p.get("clearance", 0)
+    outer = box(0, 0, w, d)
+    pocket = box(t, t, w - t, d - t)
+    if family == "clip":
+        gap = p["diameter"] + 2 * c
+        x = (w - gap) // 2 + p.get("offset", 0)
+        lip = p.get("lip", 0)
+        return [
+            [
+                (0, t, outer),
+                (t, h - lip, outer - box(x, 0, x + gap, d)),
+                (h - lip, h, outer - box(x + lip, 0, x + gap - lip, d)),
+            ]
+        ]
+    if family == "organizer":
+        x = p["divider"]
+        pocket -= box(x, t, x + t, d - t)
+    if family == "box" and p.get("radius"):
+        r = p["radius"]
+        outer = box(r, r, w - r, d - r).buffer(r, quad_segs=12)
+        pocket = box(r, r, w - r, d - r).buffer(r - t, quad_segs=12)
+    if family in ("box", "organizer"):
+        return [[(0, t, outer), (t, h, outer - pocket)]]
+    if family == "enclosure":
+        key = p["key"]
+        x = (w - key) // 2 + p.get("offset", 0)
+        notch = box(x - c, d - t, x + key + c, d - t // 2)
+        tray = [(0, t, outer), (t, h - t, outer - pocket), (h - t, h, outer - (pocket | notch))]
+        start = w + 5000
+        cover = box(start, 0, start + w, d)
+        boss = box(start + t + c, t + c, start + w - t - c, d - t - c)
+        tab = box(start + x, t // 2 + c, start + x + key, t + c)
+        return [tray, [(0, t, cover), (t, 2 * t, boss | tab)]]
+    if family == "bracket":
+        gap = p["fastener"] + 2 * c
+        x, y, z = (w - gap) // 2, (d + t - gap) // 2, (h + t - gap) // 2
+        upright = box(0, 0, w, t)
+        return [
+            [
+                (0, t, outer - box(x, y, x + gap, y + gap)),
+                (t, z, upright),
+                (z, z + gap, upright - box(x, 0, x + gap, t)),
+                (z + gap, h, upright),
+            ]
+        ]
+    if family in ("adapter", "knob"):
+
+        def port(name):
+            size = p[name] + 2 * c
+            x, y = (w - size) // 2, (d - size) // 2
+            return outer - box(x, y, x + size, y + size)
+
+        if family == "knob":
+            return [[(0, h - t, port("shaft")), (h - t, h, outer)]]
+        return [[(0, h // 2, port("shaft")), (h // 2, h, port("port"))]]
+    raise Fault("requirements", "Unsupported family.")
+
+
+def section(mesh, station, axis=2):
+    """Parity of nested rings from triangle intersections, in micrometres."""
+    points = np.rint(mesh.vertices * 1000).astype(np.int64)
+    triangles = points[mesh.faces]
+    cross = triangles[:, :, axis] - station
+    active = triangles[(cross.min(1) < 0) & (cross.max(1) > 0)]
+    lines = []
+    for tri in active:
+        hits = []
+        for i in range(3):
+            a, b = tri[i - 1], tri[i]
+            if (a[axis] < station) != (b[axis] < station):
+                position = a + (b - a) * ((station - a[axis]) / (b[axis] - a[axis]))
+                hits.append(np.delete(position, axis).round(5))
+        if len(hits) != 2:
+            raise Fault("section", "Station intersects a vertex.")
+        lines.append(LineString(hits))
+    shape = GeometryCollection()
+    for piece in get_parts(polygonize(lines)):
+        from shapely import Polygon
+
+        shape = shape.symmetric_difference(Polygon(piece.exterior))
+    return shape
+
+
+def check_geometry(program, parts):
+    """Check every open slab, including unexpected breaks introduced by export."""
+    specs = expected_sections(program)
+    if len(parts) != len(specs):
+        raise Fault("requirements", "Part count mismatch.")
+    tested = 0
+    for mesh, slabs in zip(parts, specs):
+        heights = set(np.rint(mesh.vertices[:, 2] * 1000).astype(int).tolist())
+        heights.update(z for lo, hi, _ in slabs for z in (lo, hi))
+        for a, b in pairwise(sorted(heights)):
+            mid = (a + b) / 2
+            expected = next(
+                (shape for lo, hi, shape in slabs if lo < mid < hi), GeometryCollection()
+            )
+            actual = section(mesh, mid)
+            if program["values_um"].get("radius"):
+                # Rounded vertices are snapped to the nearest micrometre.
+                error = actual.hausdorff_distance(expected)
+                if not np.isfinite(error) or error > 1:
+                    raise Fault("requirements", "Fillet exceeds one micrometre of chord error.")
+            elif actual.symmetric_difference(expected).area > 0.001:
+                raise Fault("requirements", f"Unexpected section at Z={mid / 1000:g} mm.")
+            tested += 1
+    return tested
+
+
+def delta(before, after, station):
+    a, b = (section(mesh, station, axis=1) for mesh in (before, after))
+    return {
+        "axis": "Y",
+        "station_um": station,
+        "before_area_mm2": round(a.area / 1e6, 6),
+        "after_area_mm2": round(b.area / 1e6, 6),
+        "added_mm2": round((b - a).area / 1e6, 6),
+        "removed_mm2": round((a - b).area / 1e6, 6),
+        "before_bounds_um": list(a.bounds),
+        "after_bounds_um": list(b.bounds),
+    }
