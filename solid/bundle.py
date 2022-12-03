@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
-from zipfile import ZipFile, ZIP_STORED, BadZipFile
+from zipfile import ZipFile, ZIP_STORED, BadZipFile, ZipInfo
 
 from .compiler import compile_part, substitutions
 from .formats import three_mf
@@ -93,7 +93,7 @@ def pack(files):
     archive = BytesIO()
     with ZipFile(archive, "w", compression=ZIP_STORED) as out:
         for name, data in sorted((files | {"manifest.json": encode(manifest)}).items()):
-            out.writestr(name, data)
+            out.writestr(ZipInfo(name), data)
     return archive.getvalue()
 
 
