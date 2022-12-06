@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "license": "MIT",
+  "train": {
+    "clip": [
+      "cable holder",
+      "wire clip",
+      "cable saddle",
+      "cord keeper",
+      "wire cradle",
+      "cable guide"
+    ],
+    "enclosure": [
+      "keyed case",
+      "electronics housing",
+      "model enclosure",
+      "lid and case",
+      "keyed housing",
+      "covered case"
+    ],
+    "box": [
+      "open box",
+      "storage bin",
+      "parts tray",
+      "open container",
+      "small bin",
+      "storage box"
+    ],
+    "organizer": [
+      "divided tray",
+      "desk organizer",
+      "compartment bin",
+      "divided organizer",
+      "partitioned tray",
+      "divided bin"
+    ],
+    "bracket": [
+      "mounting bracket",
+      "corner support",
+      "angle mount",
+      "shelf bracket",
+      "angle bracket",
+      "wall mount"
+    ],
+    "knob": [
+      "shaft knob",
+      "control handle",
+      "turning knob",
+      "dial knob",
+      "control dial",
+      "square handle"
+    ],
+    "adapter": [
+      "shaft coupler",
+      "port adapter",
+      "socket reducer",
+      "shaft adapter",
+      "square coupler",
+      "port reducer"
+    ]
+  },
+  "test": {
+    "clip": [
+      "cord clip",
+      "wire holder",
+      "cable cradle",
+      "hose clamp"
+    ],
+    "enclosure": [
+      "keyed lid",
+      "model housing",
+      "covered enclosure",
+      "equipment shell"
+    ],
+    "box": [
+      "open tray",
+      "parts box",
+      "storage container",
+      "plastic tub"
+    ],
+    "organizer": [
+      "desk tray",
+      "partitioned organizer",
+      "compartment tray",
+      "cutlery holder"
+    ],
+    "bracket": [
+      "wall bracket",
+      "corner mount",
+      "angle support",
+      "shelf hook"
+    ],
+    "knob": [
+      "turning handle",
+      "control knob",
+      "square dial",
+      "rotary grip"
+    ],
+    "adapter": [
+      "socket adapter",
+      "port coupler",
+      "shaft reducer",
+      "conversion sleeve"
+    ]
+  }
+}
