@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Solid Intent</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true"></span>Solid Intent</div>
+      <div class="actions">
+        <button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button>
+        <label class="button">Open<input id="open" type="file" accept=".json" hidden /></label>
+        <select id="format" aria-label="Export format">
+          <option value="design.zip">Verified bundle</option>
+          <option value="model.3mf">3MF</option>
+          <option value="model.stl">STL</option>
+          <option value="program.json">Parameters</option>
+          <option value="report.json">Report</option>
+        </select>
+        <button class="primary" id="save" disabled>Export ↓</button>
+      </div>
+    </header>
+    <main>
+      <aside class="author">
+        <div class="row">
+          <h1>Design</h1>
+          <select id="template" aria-label="Template"></select>
+        </div>
+        <form id="prompt">
+          <textarea
+            id="text"
+            aria-label="Describe your design or revision"
+            maxlength="1024"
+            rows="4"
+            placeholder="Change clearance to .5mm"
+          ></textarea>
+          <div class="row">
+            <button type="button" id="new">New design</button
+            ><button class="primary">Apply ↵</button>
+          </div>
+        </form>
+        <div id="error" role="alert"></div>
+        <section id="repairs"></section>
+        <div class="row title">
+          <h2>Parameters</h2>
+          <small>mm</small>
+        </div>
+        <div id="slots"></div>
+        <details id="drawing">
+          <summary>Measure from a drawing</summary>
+          <input type="file" id="photo" accept="image/png,image/jpeg" />
+          <p id="instruction">Choose a side-on image with a known scale.</p>
+          <canvas id="image" hidden></canvas>
+          <label>Scale length (mm) <input id="scale" type="number" min=".001" step=".001" /></label>
+          <div class="row">
+            <select id="target" aria-label="Measurement target"></select
+            ><button id="use" disabled>Use length</button>
+          </div>
+        </details>
+      </aside>
+      <section class="stage">
+        <div class="toolbar">
+          <nav id="views" aria-label="View">
+            <button data-view="solid" class="selected">3D</button>
+            <button data-view="front">Front</button>
+            <button data-view="top">Top</button>
+            <button data-view="side">Side</button>
+          </nav>
+          <button id="reset">Reset view</button>
+        </div>
+        <div class="viewport">
+          <canvas id="mesh" aria-label="Rotate by dragging. Scroll to zoom."></canvas>
+          <canvas id="sketch" hidden aria-label="Drafting section"></canvas>
+          <div id="empty" hidden>Complete the measurements to preview.</div>
+        </div>
+        <div class="station" hidden>
+          <label id="plane" for="cut"></label><input id="cut" type="range" min="0" max="1000" />
+        </div>
+        <div class="caption"><span id="size"></span><span id="status" role="status"></span></div>
+      </section>
+      <aside class="inspect">
+        <div class="row">
+          <h2>Print profile</h2>
+          <select id="profile">
+            <option value="pla">PLA · 0.4</option>
+            <option value="petg">PETG · 0.6</option>
+            <option value="fine">PLA · 0.25</option>
+          </select>
+        </div>
+        <div id="profileInfo"></div>
+        <section id="fit"></section>
+        <div id="warnings"></div>
+        <section id="orientation"></section>
+        <details open>
+          <summary>Features</summary>
+          <div id="features"></div>
+        </details>
+        <details>
+          <summary>Profile substitutions</summary>
+          <div id="alternatives"></div>
+        </details>
+        <details>
+          <summary>History</summary>
+          <div id="history"></div>
+        </details>
+        <details>
+          <summary>Checksums</summary>
+          <div id="checks"></div>
+        </details>
+      </aside>
+    </main>
+  </body>
+</html>
