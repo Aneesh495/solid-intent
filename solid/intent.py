@@ -73,7 +73,38 @@ def microns(number, unit, field):
     return int(value)
 
 
+def normalize(text):
+    text = re.sub(r"\b(?:a |the )?locked (?:base )?width\b", "lock width", text)
+    text = re.sub(r"\b(?:base width|outside width)\b", "width", text)
+    text = re.sub(
+        r"\b(?:a |the )?(width|height|depth|wall|diameter|clearance|shaft|radius|offset|key|divider|fastener|port|lip) (?:of|is) ",
+        r"\1 ",
+        text,
+    )
+    text = re.sub(
+        r"(?<![\w.])(?:for (?:a |an )?)?("
+        + NUMBER
+        + r"\s*(?:mm|in|cm))\s+(wide|deep|tall|high|walls?|clearance|cable|shaft|fastener)\b(?!\s*(?:to\s+|=\s*)?[\d.])",
+        lambda m: (
+            {
+                "wide": "width",
+                "deep": "depth",
+                "tall": "height",
+                "high": "height",
+                "walls": "wall",
+                "cable": "diameter",
+            }.get(m[2], m[2])
+            + " "
+            + m[1]
+        ),
+        text,
+    )
+    text = re.sub(r"\b(?:per side|on each side)\b", "", text)
+    return re.sub(r"\band\b", " ", text).strip(" ,.")
+
+
 def fields(text, family):
+    text = normalize(text)
     values, units, locks = {}, {}, set()
     while text:
         match = re.match(
@@ -114,6 +145,13 @@ def parse(request, profile="pla"):
                 "input_units": units,
                 "locked": sorted(locks),
             }
+    from .language import corpus, fit, suggest
+
+    suggestion = suggest(
+        re.split(r"\b(?:with|width|depth|height|wall)\b", text)[0], fit(corpus()["train"])
+    )
+    if suggestion:
+        raise Fault("family", f"Did you mean {suggestion}? Confirm by naming that family.")
     raise Fault("family", "Choose a supported family from the template library.")
 
 

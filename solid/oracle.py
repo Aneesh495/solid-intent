@@ -1,13 +1,13 @@
 """Independent geometric requirements, evaluated on imported triangle sections.
 
 This module does not import the feature builder, grid, mesh writer or solver.
-All stations and dimensions here are in millimetres.
+Use micrometres internally and millimetres for area reports.
 """
 
 from itertools import pairwise
 
 import numpy as np
-from shapely import box, polygonize, get_parts, LineString, GeometryCollection
+from shapely import box, polygonize, get_parts, LineString, GeometryCollection, Polygon
 
 from .intent import Fault
 
@@ -93,8 +93,6 @@ def section(mesh, station, axis=2):
         lines.append(LineString(hits))
     shape = GeometryCollection()
     for piece in get_parts(polygonize(lines)):
-        from shapely import Polygon
-
         shape = shape.symmetric_difference(Polygon(piece.exterior))
     return shape
 
