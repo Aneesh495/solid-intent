@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "physical_status": "open",
+  "variants": [
+    {
+      "id": "clip-100",
+      "text": "clip lock width 24mm depth 12mm height 8mm wall 2mm diameter 6mm clearance 0.1mm",
+      "profile": "pla",
+      "measure": "channel width"
+    },
+    {
+      "id": "clip-200",
+      "text": "clip lock width 24mm depth 12mm height 8mm wall 2mm diameter 6mm clearance 0.2mm",
+      "profile": "pla",
+      "measure": "channel width"
+    },
+    {
+      "id": "clip-300",
+      "text": "clip lock width 24mm depth 12mm height 8mm wall 2mm diameter 6mm clearance 0.3mm",
+      "profile": "pla",
+      "measure": "channel width"
+    },
+    {
+      "id": "clip-500",
+      "text": "clip lock width 24mm depth 12mm height 8mm wall 2mm diameter 6mm clearance 0.5mm",
+      "profile": "pla",
+      "measure": "channel width"
+    },
+    {
+      "id": "enclosure-100",
+      "text": "enclosure lock width 40mm depth 30mm height 20mm wall 2mm key 6mm offset 3mm clearance 0.1mm",
+      "profile": "pla",
+      "measure": "pocket and plug widths"
+    },
+    {
+      "id": "enclosure-200",
+      "text": "enclosure lock width 40mm depth 30mm height 20mm wall 2mm key 6mm offset 3mm clearance 0.2mm",
+      "profile": "pla",
+      "measure": "pocket and plug widths"
+    },
+    {
+      "id": "enclosure-300",
+      "text": "enclosure lock width 40mm depth 30mm height 20mm wall 2mm key 6mm offset 3mm clearance 0.3mm",
+      "profile": "pla",
+      "measure": "pocket and plug widths"
+    },
+    {
+      "id": "enclosure-500",
+      "text": "enclosure lock width 40mm depth 30mm height 20mm wall 2mm key 6mm offset 3mm clearance 0.5mm",
+      "profile": "pla",
+      "measure": "pocket and plug widths"
+    },
+    {
+      "id": "knob-100",
+      "text": "knob lock width 20mm depth 20mm height 14mm wall 2mm shaft 6mm clearance 0.1mm",
+      "profile": "pla",
+      "measure": "socket across flats"
+    },
+    {
+      "id": "knob-200",
+      "text": "knob lock width 20mm depth 20mm height 14mm wall 2mm shaft 6mm clearance 0.2mm",
+      "profile": "pla",
+      "measure": "socket across flats"
+    },
+    {
+      "id": "knob-300",
+      "text": "knob lock width 20mm depth 20mm height 14mm wall 2mm shaft 6mm clearance 0.3mm",
+      "profile": "pla",
+      "measure": "socket across flats"
+    },
+    {
+      "id": "knob-500",
+      "text": "knob lock width 20mm depth 20mm height 14mm wall 2mm shaft 6mm clearance 0.5mm",
+      "profile": "pla",
+      "measure": "socket across flats"
+    }
+  ]
+}
