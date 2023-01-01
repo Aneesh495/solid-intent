@@ -12,6 +12,9 @@ def test_orientation():
     assert part["orientations"]["Y"]["unsupported_um2"] == 0
     assert report["fit"]["snap_required"]
     assert part["min_run_um"] == 2000
+    assert part["layer_analysis"]["unsupported_um2"] == 2 * 800 * 12000
+    assert part["layer_analysis"]["sample_count"] == 50
+    assert part["layer_analysis"]["disconnected_layers"] == []
 
 
 def test_registered():
