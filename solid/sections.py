@@ -83,8 +83,12 @@ def layer_analysis(planes, cells, profile):
     changes = []
     unsupported = 0
     disconnected = []
+    previous_plane = None
     for i in range(layer_count):
         station = min((i + 0.5) * pitch, height - 0.5)
+        if previous_plane is not None and station < previous_plane:
+            continue
+        previous_plane = next(z for z in planes[2] if station < z)
         current = set(map(tuple, cross_section(planes, cells, 2, station)))
         if i == 0:
             first = current
