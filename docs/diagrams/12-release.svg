@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+<!-- Title: release Pages: 1 -->
+<svg width="556pt" height="85pt"
+ viewBox="0.00 0.00 556.00 85.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 73.52)">
+<title>release</title>
+<!-- n0 -->
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e6f4ef" stroke="#397971" d="M100.17,-36C100.17,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 100.17,0 100.17,0 106.17,0 112.17,-6 112.17,-12 112.17,-12 112.17,-24 112.17,-24 112.17,-30 106.17,-36 100.17,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="56.09" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Frozen requests</text>
+</g>
+<!-- n1 -->
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e6f4ef" stroke="#397971" d="M262.34,-62C262.34,-62 156.17,-62 156.17,-62 150.17,-62 144.17,-56 144.17,-50 144.17,-50 144.17,-38 144.17,-38 144.17,-32 150.17,-26 156.17,-26 156.17,-26 262.34,-26 262.34,-26 268.34,-26 274.34,-32 274.34,-38 274.34,-38 274.34,-50 274.34,-50 274.34,-56 268.34,-62 262.34,-62"/>
+<text xml:space="preserve" text-anchor="middle" x="209.26" y="-38.98" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Captured outcomes</text>
+</g>
+<!-- n0&#45;&gt;n1 -->
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#557d77" d="M112.52,-27.53C120,-28.82 127.78,-30.16 135.51,-31.49"/>
+<polygon fill="#557d77" stroke="#557d77" points="135.06,-33.9 142.38,-32.67 135.89,-29.07 135.06,-33.9"/>
+</g>
+<!-- n2 -->
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e6f4ef" stroke="#397971" d="M376.51,-36C376.51,-36 318.34,-36 318.34,-36 312.34,-36 306.34,-30 306.34,-24 306.34,-24 306.34,-12 306.34,-12 306.34,-6 312.34,0 318.34,0 318.34,0 376.51,0 376.51,0 382.51,0 388.51,-6 388.51,-12 388.51,-12 388.51,-24 388.51,-24 388.51,-30 382.51,-36 376.51,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="347.43" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Full replay</text>
+</g>
+<!-- n0&#45;&gt;n2 -->
+<g id="edge4" class="edge">
+<title>n0&#45;&gt;n2</title>
+<path fill="none" stroke="#557d77" d="M112.36,-15.81C122.92,-15.47 133.88,-15.18 144.17,-15 202.01,-14 216.5,-13.8 274.34,-15 281.88,-15.16 289.86,-15.41 297.66,-15.7"/>
+<polygon fill="#557d77" stroke="#557d77" points="297.42,-18.14 304.51,-15.96 297.61,-13.24 297.42,-18.14"/>
+</g>
+<!-- n1&#45;&gt;n2 -->
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#557d77" d="M274.75,-31.69C282.63,-30.18 290.57,-28.67 298.15,-27.22"/>
+<polygon fill="#557d77" stroke="#557d77" points="298.31,-29.68 304.72,-25.96 297.39,-24.87 298.31,-29.68"/>
+</g>
+<!-- n3 -->
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#175b55" stroke="#397971" d="M520.68,-36C520.68,-36 432.51,-36 432.51,-36 426.51,-36 420.51,-30 420.51,-24 420.51,-24 420.51,-12 420.51,-12 420.51,-6 426.51,0 432.51,0 432.51,0 520.68,0 520.68,0 526.68,0 532.68,-6 532.68,-12 532.68,-12 532.68,-24 532.68,-24 532.68,-30 526.68,-36 520.68,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="476.6" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="white">Draft verification</text>
+</g>
+<!-- n2&#45;&gt;n3 -->
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#557d77" d="M388.66,-18C396.12,-18 404.07,-18 412.02,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="411.77,-20.45 418.77,-18 411.77,-15.55 411.77,-20.45"/>
+</g>
+</g>
+</svg>

@@ -1,0 +1,11 @@
+digraph "constraints" {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.16, nodesep=0.3, ranksep=0.45]
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, margin="0.18,0.12", color="#397971", fillcolor="#e6f4ef", fontcolor="#153d3b"]
+  edge [color="#557d77", arrowsize=0.7]
+  n0 [label="Fixed dimensions"]
+  n1 [label="Conditional limits"]
+  n2 [label="Proposed edit"]
+  n3 [label="Recompile", fillcolor="#175b55", fontcolor="white"]
+  n0 -> n1 -> n2 -> n3
+
+}

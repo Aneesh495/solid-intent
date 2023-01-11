@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+ "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+
+<!-- Title: fillets Pages: 1 -->
+<svg width="541pt" height="59pt"
+ viewBox="0.00 0.00 541.00 59.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(11.52 47.52)">
+<title>fillets</title>
+<!-- n0 -->
+<g id="node1" class="node">
+<title>n0</title>
+<path fill="#e6f4ef" stroke="#397971" d="M79.17,-36C79.17,-36 12,-36 12,-36 6,-36 0,-30 0,-24 0,-24 0,-12 0,-12 0,-6 6,0 12,0 12,0 79.17,0 79.17,0 85.17,0 91.17,-6 91.17,-12 91.17,-12 91.17,-24 91.17,-24 91.17,-30 85.17,-36 79.17,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="45.58" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Outer radius</text>
+</g>
+<!-- n1 -->
+<g id="node2" class="node">
+<title>n1</title>
+<path fill="#e6f4ef" stroke="#397971" d="M227.09,-36C227.09,-36 135.17,-36 135.17,-36 129.17,-36 123.17,-30 123.17,-24 123.17,-24 123.17,-12 123.17,-12 123.17,-6 129.17,0 135.17,0 135.17,0 227.09,0 227.09,0 233.09,0 239.09,-6 239.09,-12 239.09,-12 239.09,-24 239.09,-24 239.09,-30 233.09,-36 227.09,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="181.13" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Concentric loops</text>
+</g>
+<!-- n0&#45;&gt;n1 -->
+<g id="edge1" class="edge">
+<title>n0&#45;&gt;n1</title>
+<path fill="none" stroke="#557d77" d="M91.43,-18C98.88,-18 106.75,-18 114.59,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="114.56,-20.45 121.56,-18 114.56,-15.55 114.56,-20.45"/>
+</g>
+<!-- n2 -->
+<g id="node3" class="node">
+<title>n2</title>
+<path fill="#e6f4ef" stroke="#397971" d="M376.51,-36C376.51,-36 283.09,-36 283.09,-36 277.09,-36 271.09,-30 271.09,-24 271.09,-24 271.09,-12 271.09,-12 271.09,-6 277.09,0 283.09,0 283.09,0 376.51,0 376.51,0 382.51,0 388.51,-6 388.51,-12 388.51,-12 388.51,-24 388.51,-24 388.51,-30 382.51,-36 376.51,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="329.8" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#153d3b">Cap triangulation</text>
+</g>
+<!-- n1&#45;&gt;n2 -->
+<g id="edge2" class="edge">
+<title>n1&#45;&gt;n2</title>
+<path fill="none" stroke="#557d77" d="M239.26,-18C246.82,-18 254.62,-18 262.32,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="262.11,-20.45 269.11,-18 262.11,-15.55 262.11,-20.45"/>
+</g>
+<!-- n3 -->
+<g id="node4" class="node">
+<title>n3</title>
+<path fill="#175b55" stroke="#397971" d="M506.43,-36C506.43,-36 432.51,-36 432.51,-36 426.51,-36 420.51,-30 420.51,-24 420.51,-24 420.51,-12 420.51,-12 420.51,-6 426.51,0 432.51,0 432.51,0 506.43,0 506.43,0 512.43,0 518.43,-6 518.43,-12 518.43,-12 518.43,-24 518.43,-24 518.43,-30 512.43,-36 506.43,-36"/>
+<text xml:space="preserve" text-anchor="middle" x="469.47" y="-12.97" font-family="Helvetica,sans-Serif" font-size="12.00" fill="white">Wall distance</text>
+</g>
+<!-- n2&#45;&gt;n3 -->
+<g id="edge3" class="edge">
+<title>n2&#45;&gt;n3</title>
+<path fill="none" stroke="#557d77" d="M388.79,-18C396.45,-18 404.3,-18 411.93,-18"/>
+<polygon fill="#557d77" stroke="#557d77" points="411.61,-20.45 418.61,-18 411.61,-15.55 411.61,-20.45"/>
+</g>
+</g>
+</svg>
