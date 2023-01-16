@@ -1,11 +1,12 @@
 """Feature dependencies and mating checks in local and assembly frames."""
 
-from .geometry import clip, enclosure
+from .geometry import clip, enclosure, rack
 from .workshop import box, bracket, socket
 from .intent import Fault
 
 BUILD = {
     "clip": clip,
+    "rack": rack,
     "box": box,
     "organizer": box,
     "bracket": bracket,
@@ -86,13 +87,13 @@ def interfaces(family, p, groups, fit):
     if fit is None:
         return None
     features = groups[0]
-    axes = {"clip": "Y", "bracket": "Z", "adapter": "Z", "knob": "Z"}
+    axes = {"clip": "Y", "rack": "Y", "bracket": "Z", "adapter": "Z", "knob": "Z"}
     fit["mating_surfaces"] = []
     for f in features:
         if not f.cut:
             continue
         span = f.stop[0] - f.start[0]
-        ref = {"clip": "diameter", "bracket": "fastener"}.get(family, f.name)
+        ref = {"clip": "diameter", "rack": "diameter", "bracket": "fastener"}.get(family, f.name)
         if span != p[ref] + 2 * p["clearance"]:
             raise Fault("interface", "The opening disagrees with its reference.", ref)
         fit["mating_surfaces"].append(
@@ -104,6 +105,9 @@ def interfaces(family, p, groups, fit):
                 "center2_um": [a + b for a, b in zip(f.start, f.stop)],
             }
         )
+    if family == "rack":
+        fit["channels"] = len(fit["mating_surfaces"])
+        fit["pitch_um"] = p["pitch"]
     if family == "clip":
         fit["mouth_um"] = span - 2 * p.get("lip", 0)
         fit["snap_required"] = fit["mouth_um"] < p["diameter"]
