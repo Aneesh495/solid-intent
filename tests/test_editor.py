@@ -66,6 +66,10 @@ def test_editor(site, tmp_path):
             page.screenshot(path=os.environ["SOLID_CAPTURE"])
         page.locator('[data-view="front"]').click()
         assert page.locator("#sketch").is_visible()
+        page.locator('[data-view="support"]').click()
+        assert page.locator("#cut").is_hidden()
+        page.locator('[data-view="top"]').click()
+        assert page.locator("#cut").is_visible()
         with page.expect_download() as result:
             page.locator("#save").click()
         path = tmp_path / "output.zip"
