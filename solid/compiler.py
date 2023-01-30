@@ -1,5 +1,5 @@
 from .geometry import boundary, grid
-from .features import features, graph, interfaces
+from .features import features, graph, interfaces, focus_frames
 from .intent import resolve, Fault, SLOTS
 from .profile import profile, assess, PROFILES
 from .mesh import audit
@@ -20,6 +20,7 @@ def compile_part(program):
         "fit": interfaces(family, values, groups, fit),
         "warnings": warnings,
         "features": graph(groups),
+        "focus_frames": focus_frames(groups, values),
         "build_direction": "+Z",
         "references": [name for name in sorted(values) if SLOTS[name].reference],
         "intervals_um": intervals(family, values, machine),
