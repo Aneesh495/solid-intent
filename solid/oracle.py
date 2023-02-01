@@ -12,6 +12,37 @@ from shapely import box, polygonize, get_parts, LineString, GeometryCollection, 
 from .intent import Fault
 
 
+def check_profile(program, report):
+    """Independent acceptance limits for the three frozen manufacturing profiles."""
+    assumed = {
+        "pla": ("PLA", 400, 200, 100, 8000, [200000, 200000, 180000]),
+        "fine": ("PLA", 250, 100, 60, 4000, [120000, 120000, 120000]),
+        "petg": ("PETG", 600, 300, 180, 6000, [180000, 180000, 160000]),
+    }
+    material, nozzle, layer, error, bridge, bed = assumed[program["profile"]]
+    profile = report["profile"]
+    fields = ("material", "nozzle", "layer", "error", "bridge", "bed")
+    if (
+        tuple(profile[k] for k in fields) != assumed[program["profile"]]
+        or profile["min_wall"] != 2 * nozzle
+    ):
+        raise Fault("assumptions", "Profile differs from the frozen limits.")
+    p = program["values_um"]
+    if report["min_wall_um"] < nozzle * 2 or any(a > b for a, b in zip(report["size_um"], bed)):
+        raise Fault("assumptions", "Wall or bed requirement failed.")
+    if "clearance" in p:
+        spread = error * (2 if program["family"] == "enclosure" else 1)
+        clearance = p["clearance"]
+        if report["fit"]["interval_um"] != [clearance - spread, clearance + spread]:
+            raise Fault("assumptions", "Incorrect tolerance interval.")
+    if "fastener" in p and p["fastener"] + 2 * p["clearance"] > bridge:
+        raise Fault("assumptions", "Bridge exceeds profile.")
+    for part in report["parts"]:
+        height = part["bounds_um"][1][2]
+        if part["layer_analysis"]["sample_count"] != (height + layer - 1) // layer:
+            raise Fault("assumptions", "Unexpected layer count.")
+
+
 def expected_sections(program):
     p = program["values_um"]
     w, d, h, t = (p[k] for k in ("width", "depth", "height", "wall"))
