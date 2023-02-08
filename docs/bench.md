@@ -40,4 +40,12 @@ Record raw observations as CSV with columns
 id,replicate,station,repeat,base_mm,opening_mm,mate_mm,wall_mm,fit,delamination,wall_failure,notes
 ```
 
+Use the variant ID from the plan, a unique print ID for replicate, stations 1 to 3 and repeats 1 to 2. Use yes, no or unknown for the two defect columns. For a missing reading, leave all four dimensions blank, mark failed or untested and include a note.
+
+```sh
+solid bench readings.csv -o measurements.json
+```
+
+Each report keeps the raw CSV digest, per-print variance and coverage. The importer labels results as operator supplied. Keep the original readings with the machine profile and photos. A complete CSV alone cannot establish physical provenance.
+
 The profile error is a design assumption. A measured interval needs actual prints. No strength rating, fatigue test or safety-critical service is covered.

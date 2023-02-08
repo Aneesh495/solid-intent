@@ -70,6 +70,9 @@ def main():
     diff.add_argument("after", type=Path)
     diff.add_argument("--station", type=float, required=True, help="Y station in mm")
     commands.add_parser("templates")
+    bench = commands.add_parser("bench", help="Summarize operator-supplied caliper readings")
+    bench.add_argument("csv", type=Path)
+    bench.add_argument("-o", "--out", type=Path)
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8765)
     campaign = commands.add_parser("acceptance")
@@ -84,6 +87,13 @@ def main():
             result = build(args)
         elif args.command == "templates":
             result = {"status": "ok", "templates": TEMPLATES}
+        elif args.command == "bench":
+            from .bench import summarize
+            from .bundle import encode
+
+            result = summarize(read(args.csv, 500_000))
+            if args.out:
+                publish(args.out, encode(result))
         elif args.command == "verify":
             result = verify(read(args.bundle), load(args.expected) if args.expected else None)
         elif args.command == "compare":
