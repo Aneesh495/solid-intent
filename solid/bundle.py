@@ -144,6 +144,20 @@ def unpack(data):
     return files
 
 
+def verify_mesh(data, fmt, expected):
+    program = validate(expected)
+    regenerated, _, report = render(program, (fmt,))
+    if data != regenerated["model." + fmt]:
+        raise Fault("replay", "The mesh differs from the expected design.")
+    return {
+        "status": "verified",
+        "program": program,
+        "sha256": digest(data),
+        "size_um": report["size_um"],
+        "readback": report["readback"],
+    }
+
+
 def verify(data, expected=None):
     files = unpack(data)
     program = validate(decode(files["program.json"]))

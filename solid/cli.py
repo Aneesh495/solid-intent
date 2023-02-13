@@ -3,11 +3,11 @@ import json
 from pathlib import Path
 
 from .intent import Fault, parse, revise
-from .bundle import decode, read, publish, verify
+from .bundle import decode, read, publish, verify, verify_mesh
 from .session import evaluate, document
 from .templates import TEMPLATES
 from .oracle import delta
-from .readback import load_stl
+from .readback import load_stl, load_3mf
 from .bundle import unpack
 
 
@@ -16,6 +16,13 @@ def load(path):
 
 
 def build(args):
+    names = {".zip": "design.zip", ".3mf": "model.3mf", ".stl": "model.stl"}
+    if args.out and args.out.suffix.lower() not in names:
+        raise Fault("format", "Choose an output ending in .zip, .3mf or .stl.")
+    if args.program_out and args.program_out.suffix.lower() != ".json":
+        raise Fault("format", "Use a .json parameter output.")
+    if args.out and args.program_out and args.out.resolve() == args.program_out.resolve():
+        raise Fault("output", "Choose distinct output paths.")
     if args.command == "revise":
         program = revise(load(args.program), args.request)
         if args.profile:
@@ -29,9 +36,6 @@ def build(args):
         publish(args.program_out, document(program))
     if files and args.out:
         suffix = args.out.suffix.lower()
-        names = {".zip": "design.zip", ".3mf": "model.3mf", ".stl": "model.stl"}
-        if suffix not in names:
-            raise Fault("format", "Choose an output ending in .zip, .3mf or .stl.")
         publish(args.out, files[names[suffix]])
     result.pop("mesh", None)
     return result
@@ -44,7 +48,12 @@ def compare(args):
         checked = verify(data)
         if checked["program"]["family"] != "clip":
             raise Fault("compare", "Compare two cable clips.")
-        meshes.append(load_stl(unpack(data)["model.stl"])[0])
+        files = unpack(data)
+        meshes.append(
+            load_stl(files["model.stl"])[0]
+            if "model.stl" in files
+            else load_3mf(files["model.3mf"])[0]
+        )
     if not 0 < args.station < min(m.bounds[1, 1] for m in meshes):
         raise Fault("station", "Choose a Y station inside both clips.")
     return {"status": "verified", "delta": delta(*meshes, args.station * 1000)}
@@ -95,7 +104,16 @@ def main():
             if args.out:
                 publish(args.out, encode(result))
         elif args.command == "verify":
-            result = verify(read(args.bundle), load(args.expected) if args.expected else None)
+            expected = load(args.expected) if args.expected else None
+            suffix = args.bundle.suffix.lower()
+            if suffix in (".3mf", ".stl"):
+                if expected is None:
+                    raise Fault(
+                        "intent", "Use --expected with a parameter JSON for a standalone mesh."
+                    )
+                result = verify_mesh(read(args.bundle), suffix[1:], expected)
+            else:
+                result = verify(read(args.bundle), expected)
         elif args.command == "compare":
             result = compare(args)
         elif args.command == "serve":
