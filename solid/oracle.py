@@ -165,6 +165,10 @@ def check_geometry(program, parts):
 
 
 def delta(before, after, station):
+    # A station coincident with a vertex uses the positive side of the plane.
+    planes = {int(v) for mesh in (before, after) for v in np.rint(mesh.vertices[:, 1] * 1000)}
+    if station in planes:
+        station += 0.25
     a, b = (section(mesh, station, axis=1) for mesh in (before, after))
     return {
         "axis": "Y",
@@ -175,4 +179,6 @@ def delta(before, after, station):
         "removed_mm2": round((a - b).area / 1e6, 6),
         "before_bounds_um": list(a.bounds),
         "after_bounds_um": list(b.bounds),
+        "before_width_um": round(a.bounds[2] - a.bounds[0]),
+        "after_width_um": round(b.bounds[2] - b.bounds[0]),
     }

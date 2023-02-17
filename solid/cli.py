@@ -43,11 +43,13 @@ def build(args):
 
 def compare(args):
     meshes = []
+    programs = []
     for path in (args.before, args.after):
         data = read(path)
         checked = verify(data)
         if checked["program"]["family"] != "clip":
             raise Fault("compare", "Compare two cable clips.")
+        programs.append(checked["program"])
         files = unpack(data)
         meshes.append(
             load_stl(files["model.stl"])[0]
@@ -56,7 +58,22 @@ def compare(args):
         )
     if not 0 < args.station < min(m.bounds[1, 1] for m in meshes):
         raise Fault("station", "Choose a Y station inside both clips.")
-    return {"status": "verified", "delta": delta(*meshes, args.station * 1000)}
+    before, after = programs
+    changes = {
+        key: [before["values_um"].get(key), after["values_um"].get(key)]
+        for key in sorted(before["values_um"].keys() | after["values_um"].keys())
+        if before["values_um"].get(key) != after["values_um"].get(key)
+    }
+    if any(name in changes or name not in after["locked"] for name in before["locked"]):
+        raise Fault(
+            "locked", "The revision changed or removed a locked reference.", *before["locked"]
+        )
+    return {
+        "status": "verified",
+        "delta": delta(*meshes, args.station * 1000),
+        "changes_um": changes,
+        "locks_preserved": before["locked"],
+    }
 
 
 def main():
