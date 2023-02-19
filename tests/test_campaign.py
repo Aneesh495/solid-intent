@@ -40,3 +40,37 @@ def test_duplicate_json():
     with pytest.raises(Fault, match="Duplicate"):
         decode(b'{"width":2,"width":12}')
     assert decode(encode({"width": 12})) == {"width": 12}
+
+
+def test_rehashed_capture(tmp_path, monkeypatch):
+    from solid import campaign
+    from solid.bundle import digest
+    from subprocess import check_output
+
+    revision = check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+    path = tmp_path / "report.json"
+
+    def workload(sha):
+        return {
+            "source": campaign.source(),
+            "revision": sha,
+            "rows": [campaign.run_case(cases()[0])],
+        }
+
+    monkeypatch.setattr(campaign, "results", workload)
+    data = workload(revision)
+    data["rows"][0]["size_um"][0] += 100
+    capture = {
+        "results": data,
+        "sha256": digest(encode(data)),
+        "duration_s": 1,
+        "environment": {
+            "python": "fixture",
+            "system": "fixture",
+            "machine": "fixture",
+            "versions": {},
+        },
+    }
+    path.write_bytes(encode(capture))
+    with pytest.raises(Fault, match="Recomputed"):
+        campaign.replay(path, revision)
