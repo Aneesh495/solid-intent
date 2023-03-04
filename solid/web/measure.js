@@ -3,6 +3,7 @@ const canvas = el('image')
 const ctx = canvas.getContext('2d')
 let marks = [],
   image
+let generation = 0
 
 function paint() {
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
@@ -42,13 +43,21 @@ function update() {
 el('photo').onchange = async (e) => {
   const file = e.target.files[0]
   if (!file) return
+  const id = ++generation
+  image?.close()
+  image = null
   marks = []
   canvas.hidden = true
   el('use').disabled = true
   try {
     if (file.size > 5_000_000 || !['image/png', 'image/jpeg'].includes(file.type)) throw Error()
-    image = await createImageBitmap(file)
-    if (image.width * image.height > 12_000_000) throw Error()
+    const bitmap = await createImageBitmap(file)
+    if (generation !== id || bitmap.width * bitmap.height > 12_000_000) {
+      bitmap.close()
+      if (generation !== id) return
+      throw Error()
+    }
+    image = bitmap
     const scale = Math.min(1, 900 / Math.max(image.width, image.height))
     canvas.width = image.width * scale
     canvas.height = image.height * scale
@@ -56,6 +65,7 @@ el('photo').onchange = async (e) => {
     paint()
     update()
   } catch {
+    if (id !== generation) return
     el('instruction').textContent = 'Choose a PNG or JPEG under 5 MB and 12 megapixels.'
   }
 }
