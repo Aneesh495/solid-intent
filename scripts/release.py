@@ -52,6 +52,7 @@ def build(directory, revision):
                 "source": source(),
                 "version": VERSION,
                 "lock_sha256": digest(read("uv.lock")),
+                "tree": check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
             }
         ),
     )
@@ -67,15 +68,45 @@ def check(directory, revision):
     if read(directory / "SHA256SUMS") != manifest(directory):
         raise Fault("release", "Manifest mismatch.")
     meta = decode(read(directory / "source.json"))
+    if check_output(["git", "rev-parse", "HEAD"], text=True).strip() != revision:
+        raise Fault("release", "Use a checkout of the exact release revision.")
     expected = {
         "revision": revision,
         "source": source(),
         "version": VERSION,
         "lock_sha256": digest(read("uv.lock")),
+        "tree": check_output(["git", "rev-parse", "HEAD^{tree}"], text=True).strip(),
     }
     if meta != expected:
         raise Fault("release", "Source mismatch.")
+    required = {
+        WHEEL,
+        "bench.json",
+        "bench.md",
+        "LICENSE",
+        "models.zip",
+        "campaign.json",
+        "editor.png",
+        "source.json",
+        "slicer.json",
+        "SHA256SUMS",
+    }
+    if {p.name for p in directory.iterdir()} != required:
+        raise Fault("release", "Unexpected asset inventory.")
+    for name, original in (
+        ("bench.md", "docs/bench.md"),
+        ("bench.json", "solid/data/bench.json"),
+        ("LICENSE", "LICENSE"),
+    ):
+        if read(directory / name) != read(original):
+            raise Fault("release", f"Stale release file {name}.")
+    if not read(directory / "editor.png").startswith(b"\x89PNG\r\n\x1a\n"):
+        raise Fault("release", "Missing editor capture.")
     with ZipFile(directory / WHEEL) as archive:
+        if {name for name in archive.namelist() if name.startswith("solid/")} != {
+            "solid/" + name for name in source()
+        }:
+            raise Fault("release", "Unexpected wheel content.")
         for path, sha in source().items():
             if digest(archive.read("solid/" + path)) != sha:
                 raise Fault("release", f"Incorrect wheel resource {path}.")
