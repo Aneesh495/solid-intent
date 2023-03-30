@@ -161,6 +161,25 @@ def smoke(directory):
         if status["status"] != "verified":
             raise Fault("release", "Installed compiler failed.")
         run([cli, "verify", str(output)], check=True, cwd=tmp, capture_output=True)
+        design = Path(tmp) / "design.json"
+        revised = Path(tmp) / "revised.zip"
+        run(
+            [cli, "compile", TEMPLATES["clip"], "--program-out", str(design)],
+            cwd=tmp,
+            check=True,
+            capture_output=True,
+        )
+        run(
+            [cli, "revise", str(design), "change clearance to .5mm", "-o", str(revised)],
+            cwd=tmp,
+            check=True,
+            capture_output=True,
+        )
+        comparison = decode(
+            check_output([cli, "compare", str(output), str(revised), "--station", "6"], cwd=tmp)
+        )
+        if comparison["delta"]["removed_mm2"] != 2.4 or comparison["locks_preserved"] != ["width"]:
+            raise Fault("release", "Installed section comparison disagrees.")
         failed = run([cli, "compile", "clip"], cwd=tmp, capture_output=True)
         if failed.returncode != 2 or decode(failed.stdout)["code"] != "measurement":
             raise Fault("release", "Installed CLI did not ask for measurements.")
@@ -168,7 +187,9 @@ def smoke(directory):
             [
                 str(app / "bin/python"),
                 "-c",
-                "from importlib.resources import files; assert files('solid').joinpath('web','index.html').is_file()",
+                "from solid.server import dispatch; from solid.templates import TEMPLATES; "
+                "d=dispatch(dict(text=TEMPLATES['rack'],profile='pla',program=None)); "
+                "assert d['report']['fit']['channels']==4 and 'design.zip' in d['files']",
             ],
             check=True,
             cwd=tmp,
