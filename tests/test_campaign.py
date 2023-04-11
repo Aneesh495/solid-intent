@@ -29,6 +29,15 @@ def test_negative_controls():
     assert revision_demo()["delta"]["removed_mm2"] == 2.4
 
 
+def test_second_measurement():
+    from solid.campaign import SECOND_MEASUREMENT
+
+    result = revision_demo(SECOND_MEASUREMENT, 3.0)
+    assert result["after"]["program"]["values_um"]["diameter"] == 6200
+    assert result["after"]["program"]["values_um"]["clearance"] == 450
+    assert result["delta"]["after_width_um"] == 24000
+
+
 def test_template_coverage():
     from solid.templates import TEMPLATES
     from solid.intent import FAMILIES, parse
