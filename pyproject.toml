@@ -1,6 +1,6 @@
 [project]
 name = "solid-intent"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "A dimensional compiler for printable household parts"
 requires-python = ">=3.13,<3.14"
 dependencies = [

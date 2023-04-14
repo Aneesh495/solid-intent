@@ -42,6 +42,31 @@ def check(directory, revision, draft):
     print(release["html_url"], len(assets), "assets verified", revision)
 
 
+def verify_provenance(directory, revision):
+    # The operator attaches the macOS preview and combined manifest after Linux staging.
+    staged = sorted(p for p in directory.iterdir() if p.name not in {"slicer.json", "SHA256SUMS"})
+    for path in staged:
+        check_output(
+            [
+                "gh",
+                "attestation",
+                "verify",
+                str(path),
+                "--repo",
+                REPO,
+                "--signer-workflow",
+                REPO + "/.github/workflows/release.yml",
+                "--source-ref",
+                "refs/tags/" + VERSION,
+                "--source-digest",
+                revision,
+                "--deny-self-hosted-runners",
+            ],
+            timeout=45,
+        )
+    print(len(staged), "build assets attested on GitHub Actions")
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser()
     cli.add_argument("directory", type=Path)
@@ -49,3 +74,4 @@ if __name__ == "__main__":
     cli.add_argument("--draft", action="store_true")
     args = cli.parse_args()
     check(args.directory, args.revision, args.draft)
+    verify_provenance(args.directory, args.revision)
