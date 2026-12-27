@@ -53,6 +53,18 @@ def assess(family, values, machine):
     if t < machine.layer * 3:
         raise Fault("thin_floor", "Allow three layers for the floor.", "wall", "profile")
     warnings = []
+    if min(values["width"], values["depth"]) < machine.minimum:
+        raise Fault(
+            "thin_fin", "The footprint needs at least two beads.", "width", "depth", "profile"
+        )
+    if family == "adapter" and values["shaft"] - values["port"] > 2 * machine.bridge:
+        raise Fault(
+            "overhang",
+            "The unsupported shoulder exceeds the span limit.",
+            "shaft",
+            "port",
+            "profile",
+        )
     if family == "bracket":
         span = values["fastener"] + 2 * values["clearance"]
         if span > machine.bridge:
