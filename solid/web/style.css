@@ -294,6 +294,15 @@ p {
   width: 2px;
   background: #243e40;
 }
+.feature {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid #e6ece8;
+  border-radius: 0;
+  font-size: 13px;
+  padding: 7px 0;
+}
 .item {
   padding: 7px 0;
   border-bottom: 1px solid #e6ece8;

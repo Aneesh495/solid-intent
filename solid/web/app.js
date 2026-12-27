@@ -1,4 +1,4 @@
-import { show } from './view.js'
+import { show, focus } from './view.js'
 import './measure.js'
 
 const el = (id) => document.getElementById(id)
@@ -60,7 +60,7 @@ function displayReport(result) {
   )
   if (fit) {
     const [lo, hi] = fit.interval_um
-    const label = fit.mating_surfaces?.map((s) => mm(s.opening_um)).join(' / ')
+    const label = [...new Set(fit.mating_surfaces?.map((s) => mm(s.opening_um)))].join(' / ')
     const gauge = node('div', '', 'gauge')
     const range = node('span', '', lo <= 0 ? 'risk' : '')
     const marker = node('i')
@@ -90,8 +90,18 @@ function displayReport(result) {
       : options.reduce((s, o) => s + o.unsupported_um2, 0) / 1e6 + ' mm²'
     el('orientation').append(node('div', '+' + direction + ' · ' + label, 'item'))
   }
-  for (const feature of report.features)
-    el('features').append(node('div', feature.id + ' · ' + feature.operation, 'item'))
+  for (const feature of report.features) {
+    const frame = report.focus_frames.find((f) => f.feature === feature.id)
+    const label = feature.id + ' · ' + feature.operation
+    if (!frame) {
+      el('features').append(node('div', label, 'item'))
+      continue
+    }
+    const action = button(label, () => focus(frame))
+    action.title = 'Center ' + frame.center2_um.map((v) => v / 2000).join(' × ') + ' mm'
+    action.className = 'feature'
+    el('features').append(action)
+  }
   for (const [name, option] of Object.entries(report.substitutions)) {
     const note = option.status === 'accepted' ? option.warnings.join(' ') || 'Fits' : option.message
     el('alternatives').append(node('p', name + ' · ' + note))

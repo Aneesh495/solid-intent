@@ -3,6 +3,7 @@ const canvas = byId('mesh')
 const sketch = byId('sketch')
 const gl = canvas.getContext('webgl', { antialias: true, alpha: true })
 let model,
+  center,
   view = 'solid',
   azimuth,
   elevation,
@@ -103,7 +104,7 @@ function solid() {
   gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
   gl.uniformMatrix3fv(renderer('frame'), false, [a, -b * d, -b * c, b, a * d, a * c, 0, c, -d])
   gl.uniform3f(renderer('scale'), factor / width, factor / height, 1 / radius)
-  gl.uniform3f(renderer('center'), x / 2, y / 2, z / 2)
+  gl.uniform3f(renderer('center'), ...(center || [x / 2, y / 2, z / 2]))
   gl.drawArrays(gl.TRIANGLES, 0, model.count)
 }
 
@@ -202,6 +203,7 @@ function select(name) {
 
 export function show(result) {
   model = result?.mesh ? result : null
+  center = null
   byId('empty').hidden = Boolean(model)
   byId('views').querySelector('[data-view=solid]').disabled = !gl
   if (!model) {
@@ -216,7 +218,18 @@ export function show(result) {
   draw()
 }
 
+export function focus(frame) {
+  center = frame.center2_um.map((n) => n / 2)
+  zoom = 1.45
+  if (gl) select('solid')
+  else {
+    byId('cut').value = Math.round((1000 * center[1]) / model.report.size_um[1])
+    select('front')
+  }
+}
+
 function reset() {
+  center = null
   azimuth = 0.58
   elevation = 0.46
   zoom = 1
