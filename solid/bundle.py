@@ -12,7 +12,7 @@ from .compiler import compile_part, substitutions
 from .formats import three_mf
 from .intent import Fault, validate
 from .mesh import stl
-from .oracle import check_geometry
+from .oracle import check_geometry, check_profile
 from .readback import load_3mf, load_stl, inspect
 
 LIMIT = 2_000_000
@@ -76,6 +76,7 @@ def render(program, formats=("3mf", "stl")):
     if not formats or not set(formats) <= FORMATS.keys():
         raise Fault("format", "Choose 3mf, stl or both.")
     meshes, report = compile_part(program)
+    check_profile(program, report)
     report["substitutions"] = substitutions(program)
     files = {"program.json": encode(program)}
     report["readback"] = {}

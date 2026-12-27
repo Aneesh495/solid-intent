@@ -2,7 +2,7 @@ import pytest
 
 from solid.compiler import compile_part
 from solid.intent import parse, Fault
-from solid.oracle import check_geometry, delta
+from solid.oracle import check_geometry, delta, check_profile
 from solid.readback import load_stl
 from solid.mesh import stl
 from test_clip import CLIP
@@ -37,3 +37,12 @@ def test_delta():
         for req in (CLIP, CLIP.replace(".3mm", ".5mm"))
     )
     assert delta(before, after, 6000)["removed_mm2"] == 2.4
+
+
+def test_profile_drift():
+    p = parse(CLIP)
+    report = compile_part(p)[1]
+    check_profile(p, report)
+    report["fit"]["interval_um"][0] = 0
+    with pytest.raises(Fault, match="tolerance"):
+        check_profile(p, report)
