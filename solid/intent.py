@@ -100,7 +100,7 @@ def normalize(text):
         text,
     )
     text = re.sub(r"\b(?:per side|on each side)\b", "", text)
-    return re.sub(r"\band\b", " ", text).strip(" ,.")
+    return re.sub(r"\band\b", " ", text).strip(" ,").removesuffix(".")
 
 
 def fields(text, family):
@@ -207,6 +207,8 @@ def revise(program, request):
             raise Fault(
                 "locked", f"{name} is locked at {program['values_um'][name] / 1000:g} mm.", name
             )
+        if name in values:
+            units[name] = program["input_units"][name]
     return validate(
         {
             **program,

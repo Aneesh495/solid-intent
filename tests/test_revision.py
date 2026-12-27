@@ -33,3 +33,13 @@ def test_substitution():
     compile_part(program)
     with pytest.raises(Fault, match="bead"):
         compile_part(program | {"profile": "petg"})
+
+
+def test_locked_unit_provenance():
+    original = parse(CLIP)
+    assert revise(original, "set width to 2.4cm") == original
+    assert revise(original, "set depth to 0.5in")["values_um"]["depth"] == 12700
+
+
+def test_decimal_leading_dot():
+    assert parse("clip .5mm clearance")["values_um"]["clearance"] == 500
