@@ -7,6 +7,7 @@ A design carries `version` (integer 1), `family`, `profile`, `values_um`, `input
 | Family | Required beyond width, depth, height, wall | Optional |
 | --- | --- | --- |
 | clip | diameter, clearance | offset, lip |
+| rack | diameter, clearance, pitch | none |
 | enclosure | key, clearance | offset |
 | box | none | radius |
 | organizer | divider | none |

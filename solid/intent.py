@@ -29,6 +29,7 @@ SLOTS = {
     "height": Slot("Total height along Z?"),
     "wall": Slot("Wall and floor thickness?", 1, 20000),
     "diameter": Slot("Measured cable diameter?", 1, 50000, True),
+    "pitch": Slot("Center to center spacing between cables?", 1, 100000),
     "clearance": Slot("Clearance on each side?", 0, 5000),
     "key": Slot("Width of the registration tab?", 1, 40000),
     "offset": Slot("Centerline shift to the right of center?", 0, 60000),
@@ -42,6 +43,7 @@ SLOTS = {
 OUTSIDE = ("width", "depth", "height", "wall")
 FAMILIES = {
     "clip": (*OUTSIDE, "diameter", "clearance"),
+    "rack": (*OUTSIDE, "diameter", "clearance", "pitch"),
     "enclosure": (*OUTSIDE, "key", "clearance"),
     "box": OUTSIDE,
     "organizer": (*OUTSIDE, "divider"),
@@ -53,6 +55,8 @@ OPTIONAL = {"clip": ("offset", "lip"), "enclosure": ("offset",), "box": ("radius
 ALIASES = {
     "cable clip": "clip",
     "clip": "clip",
+    "cable organizer": "rack",
+    "rack": "rack",
     "keyed enclosure": "enclosure",
     "enclosure": "enclosure",
     "box": "box",

@@ -68,6 +68,43 @@ def clip(p):
     return features
 
 
+def rack(p):
+    """Fit a centered array of identical seats at an explicit pitch."""
+    w, d, h, t = (p[k] for k in ("width", "depth", "height", "wall"))
+    gap = p["diameter"] + 2 * p["clearance"]
+    pitch = p["pitch"]
+    if pitch < gap + t:
+        raise Fault(
+            "pitch",
+            "Allow a full wall between neighboring seats.",
+            "diameter",
+            "clearance",
+            "wall",
+            "pitch",
+        )
+    count = 1 + (w - 2 * t - gap) // pitch
+    if not 2 <= count <= 6:
+        raise Fault(
+            "channels",
+            "The requested pitch and width must admit two to six channels.",
+            "pitch",
+            "width",
+            "diameter",
+            "clearance",
+            "wall",
+        )
+    if h < t + (p["diameter"] + 1) // 2:
+        raise Fault(
+            "seat", "The side walls must reach the cable centerline.", "height", "diameter", "wall"
+        )
+    left = (w - gap - (count - 1) * pitch) // 2
+    features = [Feature("base", (0, 0, 0), (w, d, h))]
+    for index in range(count):
+        x = left + index * pitch
+        features.append(Feature(f"channel_{index + 1}", (x, 0, t), (x + gap, d, h), True))
+    return features
+
+
 def enclosure(p):
     """The lid prints flat beside the tray. Its plug is mirrored in Y on assembly."""
     w, d, h, t, key, c = (p[k] for k in ("width", "depth", "height", "wall", "key", "clearance"))
