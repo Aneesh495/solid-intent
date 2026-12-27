@@ -69,7 +69,8 @@ function displayReport(result) {
     range.style.width = ((hi - lo) / extent) * 50 + '%'
     marker.style.left = '50%'
     gauge.append(range, marker)
-    if (fit.channels) el('fit').append(node('p',fit.channels+' channels · '+mm(fit.pitch_um)+' mm pitch'))
+    if (fit.channels)
+      el('fit').append(node('p', fit.channels + ' channels · ' + mm(fit.pitch_um) + ' mm pitch'))
     el('fit').append(
       node('h2', label ? 'Opening' : 'Lid clearance'),
       node('strong', (label || mm(fit.per_side_um)) + ' mm'),
@@ -149,7 +150,7 @@ function parameters(result) {
       const slider = node('input')
       slider.type = 'range'
       slider.setAttribute('aria-label', name + ' slider')
-      const [low,high] = result.report?.intervals_um[name] || slot.range_um
+      const [low, high] = result.report?.intervals_um[name] || slot.range_um
       slider.min = mm(low)
       slider.max = Math.min(mm(high), Math.max(1, mm(value) * 2))
       slider.step = 0.001
