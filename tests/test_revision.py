@@ -43,3 +43,13 @@ def test_locked_unit_provenance():
 
 def test_decimal_leading_dot():
     assert parse("clip .5mm clearance")["values_um"]["clearance"] == 500
+
+
+def test_moving_datum():
+    original = parse(CLIP + " offset 1mm")
+    frames = compile_part(original)[1]["focus_frames"]
+    assert frames[1]["seat_center2_um"] == [26000, 12000, 10000]
+    changed = revise(original, "set diameter 7mm and offset 2mm")
+    next_frames = compile_part(changed)[1]["focus_frames"]
+    assert next_frames[0] == frames[0]
+    assert next_frames[1]["seat_center2_um"] == [28000, 12000, 11000]
