@@ -90,6 +90,7 @@ def check(directory, revision):
         "source.json",
         "slicer.json",
         "SHA256SUMS",
+        "timings.json",
     }
     if {p.name for p in directory.iterdir()} != required:
         raise Fault("release", "Unexpected asset inventory.")
@@ -119,6 +120,17 @@ def check(directory, revision):
                 raise Fault("release", f"Wrong model {name}.")
             verify(data)
     replay(directory / "campaign.json", revision)
+    perf = decode(read(directory / "timings.json"))
+    campaign = decode(read(directory / "campaign.json"))["results"]
+    if (
+        perf["revision"] != revision
+        or perf["result_sha256"] != digest(encode(campaign["rows"]))
+        or perf["requests"] != len(campaign["rows"])
+        or perf["repetitions"] != 3
+        or sum(len(entry["raw"]) for entry in perf["timings_ms"].values())
+        != len(campaign["rows"]) * 3
+    ):
+        raise Fault("release", "The performance run differs from the acceptance workload.")
     verify_preview(decode(read(directory / "slicer.json")), revision)
     print("Verified", revision, len(expected), "model bundles, 40 previews and campaign replay")
 
