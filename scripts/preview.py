@@ -7,8 +7,8 @@ import tempfile
 from pathlib import Path
 
 from solid.bundle import digest, encode, publish, read, render, decode
-from solid.campaign import source
-from solid.intent import parse, Fault
+from solid.campaign import source, SECOND_MEASUREMENT
+from solid.intent import parse, Fault, revise
 from solid.templates import TEMPLATES
 from solid.gauges import gauge, BEAD_MM
 from math import isfinite
@@ -102,7 +102,11 @@ def measure(exe, root, name, request, fmt):
 
 def inputs():
     plan = decode(read("solid/data/bench.json"))
-    return {v["id"]: v["text"] for v in plan["variants"]} | TEMPLATES
+    revised = revise(parse(TEMPLATES["clip"]), SECOND_MEASUREMENT)
+    text = "clip lock width 24mm depth 12mm height 8mm wall 2mm diameter 6.2mm clearance .45mm"
+    if parse(text) != revised:
+        raise Fault("revision", "Second measurement differs from the preview input.")
+    return {v["id"]: v["text"] for v in plan["variants"]} | TEMPLATES | {"clip-remeasured": text}
 
 
 def verify_preview(result, revision):

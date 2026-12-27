@@ -59,9 +59,11 @@ def run_case(row):
     }
 
 
-def revision_demo():
+SECOND_MEASUREMENT = "Change diameter to 6.2mm and clearance to .45mm per side"
+
+
+def revision_demo(revision="Change clearance to .5mm per side", removed=2.4):
     original = parse(TEMPLATES["clip"])
-    revision = "Change clearance to .5mm per side"
     changed = revise(original, revision)
     before, after = [pack(render(p)[0]) for p in (original, changed)]
     meshes = [load_stl(unpack(item)["model.stl"])[0] for item in (before, after)]
@@ -69,7 +71,8 @@ def revision_demo():
     if (
         changed["values_um"]["width"] != 24000
         or changed["locked"] != ["width"]
-        or diff["removed_mm2"] != 2.4
+        or diff["removed_mm2"] != removed
+        or diff["before_width_um"] != diff["after_width_um"]
     ):
         raise Fault("revision", "Locked base or section delta failed.")
     return {
@@ -148,6 +151,7 @@ def results(revision):
         "physical": "open",
         "controls": controls(),
         "revision_demo": revision_demo(),
+        "second_measurement": revision_demo(SECOND_MEASUREMENT, 3.0),
         "language": evaluate_model(),
     }
 
