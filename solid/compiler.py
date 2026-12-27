@@ -5,6 +5,7 @@ from .profile import profile, assess, PROFILES
 from .mesh import audit
 from .sections import analyze
 from .fillet import rounded_bin
+from shapely import Polygon
 
 
 def compile_part(program):
@@ -49,6 +50,10 @@ def compile_part(program):
                 }
             )
             part["min_run_um"] = outline["minimum_um"]
+            part["layer_analysis"]["first_layer_um2"] = round(Polygon(outline["outside_um"]).area)
+            del part["cells"]
+            for step in part["layer_analysis"]["changes"]:
+                del step["rectangles"]
             for axis in ("X", "Y"):
                 part["orientations"][axis] = {"status": "unassessed for curved walls"}
         if part["orientations"]["Z"]["unsupported_um2"]:
