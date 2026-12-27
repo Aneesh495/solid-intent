@@ -1,7 +1,7 @@
 """Synthetic parser tests only. These numbers are not print observations."""
 
 import pytest
-from solid.bench import COLUMNS, summarize
+from solid.bench import COLUMNS, summarize, sheet, targets, plan
 from solid.intent import Fault
 
 
@@ -17,6 +17,8 @@ def fixture():
 def test_observation_stats():
     report = summarize(fixture())
     assert report["variants_with_complete_readings"] == ["clip-300"]
+    assert report["reports"][0]["signed_error_mm"]["opening"] == 0
+    assert report["clearance_across_prints"]["clip-300"]["sample_variance_mm2"] is None
     assert len(report["missing"]) == 11
     assert report["reports"][0]["dimensions"]["clearance"] == {
         "mean_mm": 0.3,
@@ -30,6 +32,25 @@ def test_failed_readings():
     report = summarize(data)
     assert not report["variants_with_complete_readings"]
     assert report["reports"][0]["dimensions"]["clearance"] is None
+    assert len(report["reports"][0]["missing_stations"]) == 5
+
+
+def test_blank_sheet():
+    table = sheet()
+    assert len(table.splitlines()) == 73
+    report = summarize(table)
+    assert len(report["missing"]) == 12
+    assert report["reports"] == []
+    assert targets(plan()["enclosure-300"])["opening"] == 36
+    assert float(targets(plan()["enclosure-300"])["mate"]) == 35.4
+
+
+def test_replicates():
+    data = fixture() + fixture().split(b"\n", 1)[1].replace(b"trial", b"second").replace(
+        b"6.5", b"6.7"
+    ).replace(b"6.7", b"6.8")
+    result = summarize(data)["clearance_across_prints"]["clip-300"]
+    assert result == {"mean_mm": 0.35, "n": 2, "sample_variance_mm2": 0.005}
 
 
 def test_operator_command(tmp_path, monkeypatch):

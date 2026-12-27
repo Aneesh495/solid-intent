@@ -35,6 +35,30 @@ def plan():
     }
 
 
+def sheet():
+    """Only prefill the experiment identifiers. All measurement cells start blank."""
+    output = StringIO(newline="")
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(COLUMNS)
+    for name in plan():
+        for station in range(1, 4):
+            for repeat in range(1, 3):
+                writer.writerow([name, "", station, repeat, *[""] * (len(COLUMNS) - 4)])
+    return output.getvalue().encode()
+
+
+def targets(program):
+    values = program["values_um"]
+    width, wall, clearance = (Decimal(values[key]) / 1000 for key in ("width", "wall", "clearance"))
+    if program["family"] == "enclosure":
+        opening = width - 2 * wall
+        mate = opening - 2 * clearance
+    else:
+        mate = Decimal(values.get("diameter", values.get("shaft"))) / 1000
+        opening = mate + 2 * clearance
+    return {"base": width, "opening": opening, "mate": mate, "wall": wall, "clearance": clearance}
+
+
 def millimetres(raw, column):
     try:
         value = Decimal(raw)
@@ -65,6 +89,8 @@ def observations(data):
                 raise Fault("csv", f"Unexpected fields or unknown variant at line {line}.")
             if row["station"] not in {"1", "2", "3"} or row["repeat"] not in {"1", "2"}:
                 raise Fault("reading", f"Use stations 1 to 3 and repeats 1 to 2 at line {line}.")
+            if not row["replicate"] and not any(row[k] for k in COLUMNS[4:]):
+                continue
             if not row["replicate"].strip() or len(row["replicate"]) > 40:
                 raise Fault("reading", "Give a short print identifier.")
             key = tuple(row[k] for k in COLUMNS[:4])
@@ -109,8 +135,9 @@ def summarize(data):
     groups = observations(data)
     reports = []
     complete = set()
+    print_means = defaultdict(list)
     for (name, replicate), rows in sorted(groups.items()):
-        target = variants[name]["values_um"]
+        target = targets(variants[name])
         dimensions = [r for r in rows if "clearance" in r]
         measurements = {
             k: stats([r[k] for r in dimensions])
@@ -121,11 +148,9 @@ def summarize(data):
             "unknown" not in s and "untested" not in s for s in status.values()
         ):
             complete.add(name)
+            print_means[name].append(mean(r["clearance"] for r in dimensions))
         error = (
-            {
-                k: float(mean(r[k] for r in dimensions) - Decimal(target[field]) / 1000)
-                for k, field in (("base", "width"), ("wall", "wall"), ("clearance", "clearance"))
-            }
+            {k: float(mean(r[k] for r in dimensions) - nominal) for k, nominal in target.items()}
             if dimensions
             else {}
         )
@@ -133,6 +158,13 @@ def summarize(data):
             {
                 "id": name,
                 "replicate": replicate,
+                "nominal_mm": {k: float(v) for k, v in target.items()},
+                "missing_stations": [
+                    [s, r]
+                    for s in range(1, 4)
+                    for r in range(1, 3)
+                    if not any(int(row["station"]) == s and int(row["repeat"]) == r for row in rows)
+                ],
                 "readings": len(rows),
                 "dimensions": measurements,
                 "signed_error_mm": error,
@@ -142,6 +174,8 @@ def summarize(data):
     return {
         "status": "summarized",
         "provenance": "operator supplied",
+        "plan_sha256": digest(files("solid").joinpath("data", "bench.json").read_bytes()),
+        "clearance_across_prints": {k: stats(v) for k, v in sorted(print_means.items())},
         "sha256": digest(data),
         "variants_with_complete_readings": sorted(complete),
         "missing": sorted(variants.keys() - complete),

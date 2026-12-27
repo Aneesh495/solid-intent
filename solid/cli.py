@@ -99,6 +99,8 @@ def main():
     bench = commands.add_parser("bench", help="Summarize operator-supplied caliper readings")
     bench.add_argument("csv", type=Path)
     bench.add_argument("-o", "--out", type=Path)
+    worksheet = commands.add_parser("bench-sheet", help="Create a blank 12-variant worksheet")
+    worksheet.add_argument("-o", "--out", required=True, type=Path)
     serve = commands.add_parser("serve")
     serve.add_argument("--port", type=int, default=8765)
     campaign = commands.add_parser("acceptance")
@@ -113,6 +115,19 @@ def main():
             result = build(args)
         elif args.command == "templates":
             result = {"status": "ok", "templates": TEMPLATES}
+        elif args.command == "bench-sheet":
+            from .bench import sheet, plan
+            from .bundle import digest
+
+            data = sheet()
+            publish(args.out, data)
+            result = {
+                "status": "ready",
+                "variants": len(plan()),
+                "rows": len(data.splitlines()) - 1,
+                "observations": 0,
+                "sha256": digest(data),
+            }
         elif args.command == "bench":
             from .bench import summarize
             from .bundle import encode
