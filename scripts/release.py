@@ -8,14 +8,15 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZipInfo
 
 from solid.bundle import digest, read, encode, decode, verify, publish
-from solid.campaign import capture, replay, source
+from solid.campaign import capture, replay, source, SECOND_MEASUREMENT
+from solid.bench import sheet
 from solid.intent import Fault, parse
 from solid.session import evaluate
 from solid.templates import TEMPLATES
 from preview import inputs, verify_preview
 
-VERSION = "v0.1.0-preview.1"
-WHEEL = "solid_intent-0.1.0rc1-py3-none-any.whl"
+VERSION = "v0.1.0-preview.2"
+WHEEL = "solid_intent-0.1.0rc2-py3-none-any.whl"
 
 
 def models():
@@ -43,6 +44,7 @@ def build(directory, revision):
             archive.writestr(ZipInfo(name), data)
     copyfile("docs/bench.md", directory / "bench.md")
     copyfile("solid/data/bench.json", directory / "bench.json")
+    publish(directory / "readings.csv", sheet())
     copyfile("LICENSE", directory / "LICENSE")
     publish(
         directory / "source.json",
@@ -83,6 +85,7 @@ def check(directory, revision):
         WHEEL,
         "bench.json",
         "bench.md",
+        "readings.csv",
         "LICENSE",
         "models.zip",
         "campaign.json",
@@ -101,6 +104,8 @@ def check(directory, revision):
     ):
         if read(directory / name) != read(original):
             raise Fault("release", f"Stale release file {name}.")
+    if read(directory / "readings.csv") != sheet():
+        raise Fault("release", "The bench worksheet differs from the empty plan.")
     if not read(directory / "editor.png").startswith(b"\x89PNG\r\n\x1a\n"):
         raise Fault("release", "Missing editor capture.")
     with ZipFile(directory / WHEEL) as archive:
@@ -131,8 +136,15 @@ def check(directory, revision):
         != len(campaign["rows"]) * 3
     ):
         raise Fault("release", "The performance run differs from the acceptance workload.")
-    verify_preview(decode(read(directory / "slicer.json")), revision)
-    print("Verified", revision, len(expected), "model bundles, 40 previews and campaign replay")
+    previews = verify_preview(decode(read(directory / "slicer.json")), revision)
+    print(
+        "Verified",
+        revision,
+        len(expected),
+        "model bundles,",
+        previews,
+        "previews and campaign replay",
+    )
 
 
 def smoke(directory):
@@ -180,6 +192,21 @@ def smoke(directory):
         )
         if comparison["delta"]["removed_mm2"] != 2.4 or comparison["locks_preserved"] != ["width"]:
             raise Fault("release", "Installed section comparison disagrees.")
+        second = Path(tmp) / "second.zip"
+        run(
+            [cli, "revise", str(design), SECOND_MEASUREMENT, "-o", str(second)],
+            cwd=tmp,
+            check=True,
+            capture_output=True,
+        )
+        with ZipFile(directory / "models.zip") as archive:
+            if second.read_bytes() != archive.read("clip-remeasured.zip"):
+                raise Fault(
+                    "release", "The installed CLI did not reproduce the second measurement."
+                )
+        summary = decode(check_output([cli, "bench", str(directory / "readings.csv")], cwd=tmp))
+        if summary["reports"] or len(summary["missing"]) != 12:
+            raise Fault("release", "The blank worksheet must have zero observations.")
         failed = run([cli, "compile", "clip"], cwd=tmp, capture_output=True)
         if failed.returncode != 2 or decode(failed.stdout)["code"] != "measurement":
             raise Fault("release", "Installed CLI did not ask for measurements.")
