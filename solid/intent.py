@@ -81,7 +81,7 @@ def normalize(text):
     text = re.sub(r"\b(?:a |the )?locked (?:base )?width\b", "lock width", text)
     text = re.sub(r"\b(?:base width|outside width)\b", "width", text)
     text = re.sub(
-        r"\b(?:a |the )?(width|height|depth|wall|diameter|clearance|shaft|radius|offset|key|divider|fastener|port|lip) (?:of|is) ",
+        rf"\b(?:a |the )?({'|'.join(SLOTS)}) (?:of|is) ",
         r"\1 ",
         text,
     )
@@ -132,18 +132,29 @@ def fields(text, family):
     return values, units, locks
 
 
-def parse(request, profile="pla"):
+def parse(request, profile=None):
     if not isinstance(request, str) or not 1 <= len(request) <= 1024 or not request.isascii():
         raise Fault("request", "Use 1 to 1024 ASCII characters.")
     text = re.sub(r"\s+", " ", request.strip().lower())
+    text = re.sub(r"^(?:please |i need |i want )(?:a |an )?", "", text)
     text = re.sub(r"^(?:make|build|design|create) (?:a |an )?", "", text)
     for alias, family in ALIASES.items():
-        if text == alias or text.startswith(alias + " "):
-            tail = text[len(alias) :].strip().removeprefix("with ")
+        if text == alias or text.startswith((alias + " ", alias + ",")):
+            tail = text[len(alias) :].strip(" ,").removeprefix("with ")
+            material = re.match(r"(?:in |using )?(pla|petg|fine)\b", tail)
+            if material:
+                if profile is not None and profile != material[1]:
+                    raise Fault(
+                        "profile",
+                        "The material conflicts with the selected printer profile.",
+                        "profile",
+                    )
+                profile = material[1]
+                tail = tail[material.end() :].strip(" ,").removeprefix("with ")
             values, units, locks = fields(tail, family)
             return {
                 "version": 1,
-                "profile": profile,
+                "profile": profile or "pla",
                 "family": family,
                 "values_um": values,
                 "input_units": units,

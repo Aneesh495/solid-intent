@@ -12,6 +12,13 @@ def test_split():
     assert evaluate_model()["test"] == len(test)
 
 
+def test_material():
+    text = "I need a cable organizer in PETG with width 40mm, pitch of 10mm"
+    assert parse(text)["profile"] == "petg"
+    with pytest.raises(Fault, match="conflicts"):
+        parse(text, "pla")
+
+
 def test_suggestion_is_not_an_implicit_order():
     with pytest.raises(Fault, match="clip"):
         parse("wire holder width 16mm")
