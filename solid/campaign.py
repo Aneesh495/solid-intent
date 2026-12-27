@@ -194,6 +194,14 @@ def replay(path, revision):
     }:
         raise Fault("evidence", "Unexpected capture schema.")
     data = evidence["results"]
+    env = evidence["environment"]
+    if (
+        not isinstance(env, dict)
+        or set(env) != {"python", "system", "machine", "versions"}
+        or type(evidence["duration_s"]) not in (int, float)
+        or not 0 < evidence["duration_s"] < 3600
+    ):
+        raise Fault("evidence", "Invalid capture metadata.")
     if (
         not isinstance(data, dict)
         or evidence["sha256"] != digest(encode(data))
