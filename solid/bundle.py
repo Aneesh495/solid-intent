@@ -39,7 +39,11 @@ def decode(data):
         return result
 
     try:
-        return json.loads(data, object_pairs_hook=unique)
+
+        def reject_constant(token):
+            raise Fault("json", f"Nonfinite JSON number {token}.")
+
+        return json.loads(data, object_pairs_hook=unique, parse_constant=reject_constant)
     except (UnicodeError, ValueError, RecursionError) as exc:
         if isinstance(exc, Fault):
             raise
@@ -111,7 +115,14 @@ def unpack(data):
             ):
                 raise Fault("archive", "Invalid bundle layout.")
             files = {f.filename: archive.read(f) for f in entries}
-    except (BadZipFile, RuntimeError, OSError, ValueError, NotImplementedError) as exc:
+    except (
+        BadZipFile,
+        RuntimeError,
+        OSError,
+        ValueError,
+        NotImplementedError,
+        OverflowError,
+    ) as exc:
         if isinstance(exc, Fault):
             raise
         raise Fault("archive", "Could not read bundle.") from exc

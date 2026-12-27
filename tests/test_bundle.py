@@ -39,3 +39,29 @@ def test_duplicate_publication(tmp_path):
         publish(path, b"second")
     assert path.read_bytes() == b"first"
     assert list(tmp_path.iterdir()) == [path]
+
+
+@pytest.mark.parametrize("constant", [b"NaN", b"Infinity", b"-Infinity"])
+def test_bad_json(constant):
+    with pytest.raises(Fault, match="Nonfinite"):
+        decode(constant)
+
+
+def test_concurrent_output(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    path = tmp_path / "output.zip"
+
+    def write(number):
+        try:
+            publish(path, bytes([number]) * 1000)
+        except Fault as error:
+            assert error.code == "exists"
+            return None
+        return number
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        accepted = [n for n in pool.map(write, range(8)) if n is not None]
+    assert len(accepted) == 1
+    assert path.read_bytes() == bytes(accepted) * 1000
+    assert list(tmp_path.iterdir()) == [path]
