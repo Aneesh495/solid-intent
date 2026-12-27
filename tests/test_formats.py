@@ -9,7 +9,9 @@ from test_clip import CLIP
 from test_assembly import ENCLOSURE
 
 
-@pytest.mark.parametrize("request_text", [CLIP, ENCLOSURE])
+@pytest.mark.parametrize(
+    "request_text", [CLIP, ENCLOSURE, "box width 30mm depth 20mm height 10mm wall 2mm radius 4mm"]
+)
 def test_roundtrip(request_text):
     parts, report = compile_part(parse(request_text))
     assert three_mf(parts) == three_mf(parts)
