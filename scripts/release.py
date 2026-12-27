@@ -89,7 +89,7 @@ def check(directory, revision):
             verify(data)
     replay(directory / "campaign.json", revision)
     verify_preview(decode(read(directory / "slicer.json")), revision)
-    print("Verified", revision, len(expected), "model bundles, 38 previews and campaign replay")
+    print("Verified", revision, len(expected), "model bundles, 40 previews and campaign replay")
 
 
 def smoke(directory):
