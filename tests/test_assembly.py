@@ -18,6 +18,19 @@ def test_lid():
     assert lid["volume6_um3"] == 6 * 10**9 * (40 * 30 * 2 + 35.6 * 25.6 * 2 + 6 * 2)
 
 
+def test_independent_insertion():
+    from solid.mesh import stl
+    from solid.oracle import check_assembly
+    from solid.readback import load_stl
+
+    program = parse(ENCLOSURE)
+    parts = load_stl(stl(compile_part(program)[0]))
+    check_assembly(program, parts)
+    parts[1].apply_translation([0, -0.3, 0])
+    with pytest.raises(Fault, match="intersects"):
+        check_assembly(program, parts)
+
+
 @pytest.mark.parametrize("change", ["key 36mm", "clearance 1mm", "offset 20mm"])
 def test_bad_key(change):
     name = change.split()[0]

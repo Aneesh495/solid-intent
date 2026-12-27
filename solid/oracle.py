@@ -143,6 +143,8 @@ def check_geometry(program, parts):
     specs = expected_sections(program)
     if len(parts) != len(specs):
         raise Fault("requirements", "Part count mismatch.")
+    if program["family"] == "enclosure":
+        check_assembly(program, parts)
     tested = 0
     for mesh, slabs in zip(parts, specs):
         heights = set(np.rint(mesh.vertices[:, 2] * 1000).astype(int).tolist())
@@ -162,6 +164,28 @@ def check_geometry(program, parts):
                 raise Fault("requirements", f"Unexpected section at Z={mid / 1000:g} mm.")
             tested += 1
     return tested
+
+
+def check_assembly(program, parts):
+    """Measure the registered lid from actual cross sections on either side of the seat."""
+    from shapely.affinity import scale, translate
+
+    p = program["values_um"]
+    w, d, h, t = (p[k] for k in ("width", "depth", "height", "wall"))
+    tray, lid = parts
+    walls = section(tray, h - t / 2)
+    plug = section(lid, 1.5 * t)
+    inserted = translate(scale(plug, xfact=1, yfact=-1, origin=(0, 0)), xoff=-w - 5000, yoff=d)
+    if inserted.intersection(walls).area > 0.001:
+        raise Fault("assembly", "The exported lid intersects the tray.")
+    clearance = inserted.distance(walls)
+    if abs(clearance - p["clearance"]) > 0.01:
+        raise Fault("assembly", "The exported lid clearance differs from the request.")
+    if inserted.bounds[3] <= d - t:
+        raise Fault("assembly", "The tab does not enter the notch.")
+    wrong = translate(scale(inserted, xfact=-1, yfact=-1, origin=(0, 0)), xoff=w, yoff=d)
+    if wrong.intersection(walls).area <= 0:
+        raise Fault("assembly", "The key admits the reversed lid.")
 
 
 def delta(before, after, station):
