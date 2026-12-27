@@ -29,6 +29,13 @@ def test_negative_controls():
     assert revision_demo()["delta"]["removed_mm2"] == 2.4
 
 
+def test_template_coverage():
+    from solid.templates import TEMPLATES
+    from solid.intent import FAMILIES, parse
+
+    assert {parse(text)["family"] for text in TEMPLATES.values()} == set(FAMILIES)
+
+
 def test_duplicate_json():
     with pytest.raises(Fault, match="Duplicate"):
         decode(b'{"width":2,"width":12}')

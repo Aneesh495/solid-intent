@@ -119,6 +119,21 @@ def results(revision):
     if not re.fullmatch("[a-f0-9]{40}", revision):
         raise Fault("revision", "Supply a full Git SHA.")
     rows = [run_case(case) for case in cases()]
+    extras = []
+    for name, request in TEMPLATES.items():
+        program = parse(request)
+        files, _, report = render(program)
+        bundle = pack(files)
+        verify(bundle, program)
+        extras.append(
+            {
+                "family": name,
+                "sha256": digest(bundle),
+                "wall_um": report["min_wall_um"],
+                "sections": report["readback"],
+                "program": program,
+            }
+        )
     counts = Counter(r["outcome"] for r in rows)
     if counts["verified"] != 168 or counts["measurement"] != 28 or sum(counts.values()) != 238:
         raise Fault("campaign", "Unexpected coverage.")
@@ -127,6 +142,7 @@ def results(revision):
         "revision": revision,
         "source": source(),
         "rows": rows,
+        "template_roundtrips": extras,
         "counts": dict(counts),
         "profile": "synthetic",
         "physical": "open",
