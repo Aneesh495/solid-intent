@@ -10,6 +10,7 @@ from solid.bundle import digest, encode, publish, read, render, decode
 from solid.campaign import source
 from solid.intent import parse, Fault
 from solid.templates import TEMPLATES
+from solid.gauges import gauge, BEAD_MM
 from math import isfinite
 
 OPTIONS = [
@@ -22,9 +23,9 @@ OPTIONS = [
     "--first-layer-height",
     "0.2",
     "--external-perimeter-extrusion-width",
-    "0.45",
+    str(BEAD_MM),
     "--perimeter-extrusion-width",
-    "0.45",
+    str(BEAD_MM),
     "--info",
     "--export-gcode",
 ]
@@ -48,21 +49,6 @@ def preview_layers(data):
             raise Fault("slicer", f"No external perimeter at {z} mm.")
         summary.append({"z_mm": z, "external_perimeters": walls})
     return summary
-
-
-def gauge(layers):
-    layer = next(item for item in layers if item["z_mm"] == 4)
-    spans = sorted(
-        (min(p[0] for p in path), max(p[0] for p in path)) for path in layer["external_perimeters"]
-    )
-    if len(spans) != 2:
-        raise Fault("gauge", "Expected two separate walls at 4 mm.")
-    return {
-        "z_mm": 4,
-        "centerlines_mm": [list(s) for s in spans],
-        "base_mm": round(spans[1][1] - spans[0][0] + 0.45, 3),
-        "channel_mm": round(spans[1][0] - spans[0][1] - 0.45, 3),
-    }
 
 
 def measure(exe, root, name, request, fmt):
@@ -109,13 +95,8 @@ def measure(exe, root, name, request, fmt):
         "gcode_sha256": digest(raw),
         "layers": layers,
     }
-    if p["family"] == "clip":
-        row["gauge"] = gauge(layers)
-        if (
-            row["gauge"]["base_mm"] != 24
-            or row["gauge"]["channel_mm"] != 6 + p["values_um"]["clearance"] / 500
-        ):
-            raise Fault("gauge", f"Unexpected perimeter estimate for {name}: {row['gauge']}")
+    if p["family"] in ("clip", "knob", "enclosure"):
+        row["gauge"] = gauge(layers, p)
     return row
 
 
@@ -175,14 +156,9 @@ def verify_preview(result, revision):
                     len(point) != 2 or not all(isfinite(v) for v in point) for point in path
                 ):
                     raise Fault("slicer", "Invalid perimeter coordinates.")
-        if program["family"] == "clip":
-            measured = gauge(layers)
-            if (
-                row["gauge"] != measured
-                or measured["base_mm"] != 24
-                or measured["channel_mm"] != 6 + program["values_um"]["clearance"] / 500
-            ):
-                raise Fault("gauge", "Preview dimensions do not match their source.")
+        if program["family"] in ("clip", "knob", "enclosure"):
+            if row.get("gauge") != gauge(layers, program):
+                raise Fault("gauge", "Stored gauge differs from perimeter coordinates.")
     return len(rows)
 
 
