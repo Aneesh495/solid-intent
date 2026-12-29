@@ -20,9 +20,7 @@ def capture(key, label, program):
     assert result["status"] == "verified", (key, result.get("message"))
     checked = verify(files["design.zip"])
     assert checked["program"]["family"] == program["family"]
-    result["files"] = {
-        name: base64.b64encode(data).decode("ascii") for name, data in files.items()
-    }
+    result["files"] = {name: base64.b64encode(data).decode("ascii") for name, data in files.items()}
     for name, data in files.items():
         assert result["sha256"][name] == hashlib.sha256(data).hexdigest()
     return {"key": key, "label": label, "result": result}
@@ -49,7 +47,7 @@ def main():
         json.dumps({"revision": REV, "presets": presets}, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    print("Native Solid Intent: four household meshes, original verification and exact file hashes.")
+    print("Native Solid Intent: four verified household meshes and exact file hashes.")
 
 
 if __name__ == "__main__":
